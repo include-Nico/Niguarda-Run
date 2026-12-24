@@ -143,6 +143,26 @@ h1{margin:0;font-size:clamp(38px,11vw,72px);color:var(--sun);transform:rotate(-3
 #fabout p{margin:2px 0}
 #fok{background:var(--tram);color:var(--paper)}
 @media (prefers-reduced-motion:reduce){#intro *{animation:none!important}}
+/* negozio e armadietto compatti */
+#store .head h2{font-size:24px}
+#list{padding:0 2px 20px;box-sizing:border-box}
+#list .tabs{padding:8px 0}
+#list .tabs button{font-size:12px;padding:9px 0;white-space:nowrap;overflow:hidden}
+#list h3{font-size:17px;margin:12px 0 8px}
+#list .stage{height:clamp(120px,22vh,180px);margin-top:4px}
+#list .stage img{height:100%;width:50%}
+#list .stage div{font-size:20px;top:6px;left:9px}
+#list .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px;padding:0 1px 8px}
+#list .grid button{font-size:13px;border-radius:14px;min-width:0}
+#list .grid button>span:last-of-type{justify-content:center;text-align:center;padding:5px 3px 4px}
+#list .grid button>span:first-child:not(:last-of-type){height:auto;aspect-ratio:1/1;font-size:34px!important}
+#list .grid small{margin:0 4px 5px;padding:4px 1px;font-size:11px}
+@media (min-width:520px){#list .grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.card{background:var(--ink);border:2px solid var(--paper);border-radius:12px;padding:10px;margin-bottom:8px;color:var(--paper)}
+.card progress{display:block;width:100%;margin-top:6px}
+#code{width:100%;box-sizing:border-box;user-select:text;-webkit-user-select:text}
+#nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:360px}
+#nav button{font-size:16px;padding:6px 4px}
 </style>
 
 <div id="game">
@@ -151,7 +171,7 @@ h1{margin:0;font-size:clamp(38px,11vw,72px);color:var(--sun);transform:rotate(-3
   <h1 class="out">NIGUARDA RUN</h1>
   <div id="info"></div>
   <div class="row"><button id="play">CORRI!</button></div>
-  <div class="row" id="nav"><button id="openLocker">Armadietto</button><button id="openShop">Negozio</button><button id="openData">Missioni</button></div>
+  <div class="row" id="nav"><button id="openLocker">Armadietto</button><button id="openShop">Negozio</button><button id="openData">Missioni</button><button id="openSet">Impostazioni</button></div>
   <div class="row small"><button id="tour" aria-pressed="false">World Tour: no</button><button id="mute">Audio: sì</button><button id="mapB"></button><button id="gift">🎁 Premio del giorno</button></div>
  </div>
  <div id="intro" hidden><div id="icast"></div><h1 class="out">Niguarda<br>Run</h1><div id="itram" aria-hidden="true"><i></i><i></i><i></i><i></i><b>4 · NIGUARDA</b></div><small>Tocca per saltare</small></div>
@@ -318,11 +338,12 @@ function makeHero(c){
  const root=new THREE.Group(),hips=new THREE.Group();hips.position.y=.92*ht;hips.scale.setScalar(ht);root.add(hips);
  const b=c.buff,sh=.3*b;
  /* gambe */
- const legs=[-1,1].map(s=>{const h=new THREE.Group();h.position.set(s*.17,0,0);hips.add(h);
+  const legs=[-1,1].map(s=>{const h=new THREE.Group();h.position.set(s*.17,0,0);hips.add(h);
   seg(h,.14,.115,.42,c.shorts?c.skin:c.legs);if(c.shorts){cyl(h,.162,.148,.3,c.legs,0,-.13,0,1.07);ball(h,.155,c.legs,0,0,0)}
   const k=new THREE.Group();k.position.y=-.42;h.add(k);seg(k,.112,.082,.4,c.shorts?c.skin:c.legs);
   if(c.shorts)cyl(k,.092,.09,.12,0xffffff,0,-.34,0);
   const f=new THREE.Group();f.position.y=-.42;k.add(f);
+  if(c.kicks!==undefined){sneaker(f,c.kicks,s);return{h,k}}
   const up=ball(f,.13,c.shoe,0,0,-.06,1.1);up.scale.set(1,.72,1.6);box(f,.25,.055,.42,0xffffff,0,-.075,-.06,1.06);
   if(c.babouche){const tip=cyl(f,0,.075,.2,c.shoe,0,-.02,-.32,1.1,10);tip.rotation.x=-Math.PI/2}
   else{[0,1,2].forEach(i=>box(f,.11,.012,.025,0xffffff,0,.085-i*.008,-.08-i*.05));const toe=ball(f,.09,0xf4f4f4,0,-.035,-.21,1.08);toe.scale.set(1.25,.55,.8);ball(f,.08,c.shoe,0,.05,.09,1.1).scale.set(1.3,.9,.8);
@@ -625,6 +646,15 @@ function rocketBoard(g){const red=0xd62f25,cream=0xf1e6c8,gold=0xffcc1f,steel=0x
   [[1,0xff4a22],[.68,0xff9a1f],[.38,0xfff6a0]].forEach(([k,col],i)=>cyl(f,0,r*k,h*(1-i*.14),glow(col),0,0,h*(1-i*.14)/2+i*.02).rotation.x=Math.PI/2);return f});
  g.userData.tick=t=>fl.forEach((f,i)=>f.scale.set(1,1,.75+Math.sin(t*40+i*2)*.18+Math.sin(t*23+i)*.1))}
 
+/* sneaker alte di Samma: 0 dorate, 1 alate (coordinate del piede, punta verso -z) */
+function sneaker(f,v,q){const main=v?0xf7f7f7:0xffc61a,acc=v?0x2f8cff:0x17171c,lace=v?0x2f8cff:0xffffff;
+  box(f,.29,.05,.5,0x17171c,0,-.105,-.07,1.07);box(f,.28,.06,.47,v?0xbfe3ff:0xffffff,0,-.055,-.065,1.05);[-1,1].forEach(x=>box(f,.01,.03,.14,glow(v?0x22e8ff:0xff3348),x*.143,-.058,.07));
+  const body=ball(f,.13,main,0,.015,-.05,1.09);body.scale.set(1.08,.78,1.6);const toe=ball(f,.1,v?main:acc,0,-.012,-.22,1.08);toe.scale.set(1.25,.62,.95);
+  cyl(f,.125,.14,.17,main,0,.11,.07,1.09,16);tor(f,.126,.028,acc,0,.2,.07).rotation.x=Math.PI/2;box(f,.1,.13,.04,acc,0,.14,-.065,1.1).rotation.x=-.3;
+  [0,1,2].forEach(k=>box(f,.15,.018,.028,lace,0,.125-k*.022,-.09-k*.05));box(f,.27,.035,.09,acc,0,.055,.1,1.06).rotation.x=.35;
+  if(!v)[-1,1].forEach(x=>{box(f,.012,.035,.13,0xffffff,x*.142,.04,-.09).rotation.x=.5;box(f,.012,.035,.1,0xffffff,x*.144,.005,.0).rotation.x=-.4});
+  else (q?[q]:[-1,1]).forEach(x=>[0,1,2].forEach(k=>{const w=ball(f,.09,k?0xffffff:0xd4ecff,x*(.17+k*.035),.07+k*.065,.11+k*.045,1.12);w.scale.set(.25,.42,1.75-k*.3);w.rotation.x=-.55-k*.18;w.rotation.y=x*.3}))}
+function makeShoes(g,v){[-1,1].forEach(q=>{const f=new THREE.Group();f.position.set(q*.27,.11,.08);f.scale.setScalar(1.45);g.add(f);sneaker(f,v,q)})}
 function makeBoard(i){const g=new THREE.Group(),c=CH[i].bc;
  if(i===0){const grey=0x8e959f,dark=0x2a2c33,steel=0xc8ced8;
   const rod=(a,b,r,col)=>{const A=V(...a),d=V(...b).sub(A),m=cyl(g,r,r,+d.length().toFixed(3),col,0,0,0,1.15,8);m.position.copy(A).addScaledVector(d,.5);m.quaternion.setFromUnitVectors(V(0,1,0),d.normalize())};
@@ -666,8 +696,7 @@ function makeBoard(i){const g=new THREE.Group(),c=CH[i].bc;
   rod([.17,.02,.1],[.2,.12,.48],.034,steel);rod([.2,.1,.44],[.23,.3,.86],.08,carb);rod([.228,.288,.835],[.236,.33,.92],.058,dark)}
  else if(i===4)glitchBoard(g,c);
  else if(i===5)animeBoard(g,c);
- else{[-.24,.24].forEach(x=>{box(g,.3,.09,.66,0xffffff,x,0,0,1.1);box(g,.27,.19,.36,boot(),x,.14,.1,1.09);const t=ball(g,.15,boot(),x,.09,-.19,1.09);t.scale.set(.95,.8,1.25);[0,1,2].forEach(k=>box(g,.18,.025,.04,0xffffff,x,.245,-.1+k*.08))});
-  cyl(g,.7,.8,.14,0x1b1430,0,-.14,0,1.05,24);tor(g,.72,.025,glow(c),0,-.07,0).rotation.x=Math.PI/2}
+ else{makeShoes(g,save.kick?1:0);cyl(g,.7,.8,.14,0x1b1430,0,-.14,0,1.05,24);tor(g,.72,.025,glow(c),0,-.07,0).rotation.x=Math.PI/2}
  return g}
 
 /* ---------- audio ---------- */
@@ -910,7 +939,8 @@ function burst(x,y,z,colors,n,size,spd){for(let i=0;i<n;i++){let m=pool.pop();co
 /* ---------- stato ---------- */
 let preview=null;
 const skinOf=i=>save.skin[i]||0;
-const lookOf=i=>Object.assign({},CH[i],SKINS[i][preview===null?skinOf(i):preview].o,i===6&&kickOf()?{shoe:kickOf()}:{});
+const kicksOf=i=>i===6?{kicks:save.kick?1:0}:{};
+const lookOf=i=>Object.assign({},CH[i],SKINS[i][preview===null?skinOf(i):preview].o,kicksOf(i));
 let sel=0,tourOn=false,state='menu',S,hero,board,baseBoard,rideBoard,chaser,shield;
 /* [altezza del mezzo, quanto si alza chi ci sta sopra] */
 const DECK=[[.34,0],[.2,.25],[.42,.6],[.34,0],[.2,.25],[.32,.36],[.03,0]];
@@ -1156,14 +1186,16 @@ let shopMode='locker',ask='',studio=null;const pics={};
 function portrait(i,j){const k=i+'-'+j+(i===6?'-'+(save.kick||0):'');if(pics[k])return pics[k];
  try{if(!studio){const r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setSize(200,240);if('outputEncoding' in r)r.outputEncoding=renderer.outputEncoding;
    const sc=new THREE.Scene(),l=new THREE.DirectionalLight(0xffffff,.65),cm=new THREE.PerspectiveCamera(30,200/240,.1,30);l.position.set(3,8,6);sc.add(l,new THREE.HemisphereLight(0xffffff,0x6a5a7a,.75));cm.position.set(0,1.45,4.7);cm.lookAt(0,1.15,0);studio={r,sc,cm}}
-  const h=makeHero(Object.assign({},CH[i],SKINS[i][j].o,i===6&&kickOf()?{shoe:kickOf()}:{})),p=new THREE.Group();p.add(h.root);p.rotation.y=Math.PI-.3;studio.sc.add(p);animate(h,0,'idle',.016);studio.r.render(studio.sc,studio.cm);studio.sc.remove(p);
+  const h=makeHero(Object.assign({},CH[i],SKINS[i][j].o,kicksOf(i))),p=new THREE.Group();p.add(h.root);p.rotation.y=Math.PI-.3;studio.sc.add(p);animate(h,0,'idle',.016);studio.r.render(studio.sc,studio.cm);studio.sc.remove(p);
   return pics[k]=studio.r.domElement.toDataURL()}catch(e){return''}}
 function card(a,i,j,name,note,o={}){const key=a+i+'-'+j;
  return `<button data-a="${a}" data-i="${i}" data-j="${j}" aria-pressed="${!!o.on}" ${o.off?'disabled':''}>${o.ico?`<span style="font-size:44px">${o.ico}</span>`:`<img alt="" class="${o.lock?'lock':''}" src="${portrait(i,j)}">`}<span>${name}</span><small>${ask===key?'Confermi?':note}</small></button>`}
 function drawData(){const au=(k,n)=>`<button data-au="${k}" aria-pressed="${!!save.au[k]}">${n}: ${save.au[k]?'sì':'no'}</button>`;
- $('storeT').textContent='Missioni';$('wallet').textContent='Punti x'+save.mult;
- $('list').innerHTML=`<h3>Obiettivi</h3>${save.mis.map(m=>`<p>${misText(m)}</p>`).join('')}<h3>Top 5</h3>${save.top.map((t,i)=>`<p>${i+1}. ${+t.s} · ${CH[t.c]?CH[t.c].n:''}</p>`).join('')||'<p>Fai una corsa per entrare in classifica.</p>'}
- <h3>Audio</h3><div class="row">${au('m','Musica')}${au('e','Effetti')}${au('v','Voce')}</div><h3>Salvataggio</h3><textarea id="code" rows="4" style="width:100%;user-select:text;-webkit-user-select:text" placeholder="Incolla qui un codice da importare"></textarea><div class="row"><button data-s="out">Esporta</button><button data-s="in">Importa</button></div><p id="msg" role="status"></p>`}
+ $('wallet').textContent=shopMode==='set'?'':'Punti x'+save.mult;
+ if(shopMode==='set'){$('storeT').textContent='Impostazioni';
+  $('list').innerHTML=`<h3>Audio</h3><div class="row">${au('m','Musica')}${au('e','Effetti')}${au('v','Voce')}</div><h3>Salvataggio</h3><textarea id="code" rows="4" placeholder="Incolla qui un codice da importare"></textarea><div class="row"><button data-s="out">Esporta</button><button data-s="in">Importa</button></div><p id="msg" role="status"></p>`;return}
+ $('storeT').textContent='Missioni';
+ $('list').innerHTML=`<h3>Obiettivi</h3>${save.mis.map(m=>`<div class="card">${misText(m)}<progress max="${m.n}" value="${m.p}"></progress></div>`).join('')}<h3>Top 5</h3>${save.top.map((t,i)=>`<div class="card">${i+1}. ${+t.s} · ${CH[t.c]?CH[t.c].n:''}</div>`).join('')||'<p>Fai una corsa per entrare in classifica.</p>'}`}
 function dataClick(b){const k=b.dataset.au;if(k){save.au[k]=save.au[k]?0:1;persist();return drawData()}
  const t=$('code'),msg=x=>$('msg').textContent=x;
  if(b.dataset.s==='out'){t.value=btoa(unescape(encodeURIComponent(JSON.stringify(save))));t.select();const ok=()=>msg('Codice copiato.'),no=()=>msg('Copia a mano il codice selezionato.');navigator.clipboard?navigator.clipboard.writeText(t.value).then(ok,no):no()}
@@ -1177,7 +1209,7 @@ $('pvX').onclick=closePreview;
 $('pvBuy').onclick=()=>{if(save.coins<pv.p)return;save.coins-=pv.p;if(pv.isChar)save.chars[pv.i]=1;else save.own[pv.i+'-'+pv.j]=1;persist();tone(880,.25,'triangle',.1,600);closePreview()};
 $('pv').onpointerdown=e=>{dragX=e.clientX};addEventListener('pointermove',e=>{if(pv&&dragX!==null){spin+=(e.clientX-dragX)*.012;dragX=e.clientX}});
 ['pointerup','pointercancel'].forEach(n=>addEventListener(n,()=>dragX=null));
-$('openData').onclick=()=>openStore('data');
+$('openData').onclick=()=>openStore('data');$('openSet').onclick=()=>openStore('set');
 $('mapB').onclick=()=>{save.map=save.map>=MAPS.length-1?-1:save.map+1;persist();toMenu()};
 $('gift').onclick=e=>{if(save.day===new Date().toDateString())return;save.day=new Date().toDateString();const boards=Math.random()<.3,n=boards?2:30+(Math.random()*91|0);if(boards)save.boards+=n;else save.coins+=n;persist();menuInfo();tone(990,.3,'triangle',.12,500);alertGift(boards?n+' tavole':n+' monete')};
 function alertGift(t){const b=$('mapB').parentNode;let m=$('giftMsg');if(!m){m=document.createElement('b');m.id='giftMsg';b.append(m)}m.textContent='Hai vinto '+t+'!';setTimeout(()=>m.textContent='',3000)}
@@ -1190,10 +1222,12 @@ const RIDE=[
  {n:'Piatto di seffa',p:350,ico:'🍽️',moto:0,d:[.2,.25]},
  {n:'Minicar blu',p:400,ico:'🚙',moto:1,d:[.34,0]}];
 /* colori delle scarpe di MaxSamma (personaggio 6); il primo è quello di serie */
-const KICKS=[['Di serie',null],['Rosso fuoco',0xe4232b],['Blu elettrico',0x1666ff],['Verde fluo',0x39e64a],['Rosa shocking',0xff3fa4],['Viola',0x8a3ffc],['Nero',0x17171c]];
-const KPRICE=120,kickOf=()=>(save.kick&&KICKS[save.kick][1])||null,boot=()=>kickOf()||0xffd21f;
+const KICKS=[['Dorate',0xffc61a],['Alate',0x2f8cff]];
+const KPRICE=120,boot=()=>KICKS[save.kick?1:0][1];
+/* chi aveva comprato un vecchio colore riceve le alate */
+if(Object.keys(save.own).some(k=>/^sh[2-6]$/.test(k)))save.own.sh1=1;if(save.kick>1)save.kick=1;
 const hasKick=k=>!k||!!save.own['sh'+k];
-function kickCard(a,k,note,o={}){const c=KICKS[k][1]||0xffd21f;return `<button data-a="${a}" data-i="6" data-j="${k}" aria-pressed="${!!o.on}" ${o.off?'disabled':''}><span style="font-size:0;display:block;width:44px;height:44px;margin:auto;border-radius:50%;border:3px solid var(--ink);background:#${c.toString(16).padStart(6,'0')}"></span><span>${KICKS[k][0]}</span><small>${ask===a+'6-'+k?'Confermi?':note}</small></button>`}
+function kickCard(a,k,note,o={}){return `<button data-a="${a}" data-i="6" data-j="${k}" aria-pressed="${!!o.on}" ${o.off?'disabled':''}><img alt="" class="${o.lock?'lock':''}" src="${shoePic(k)}"><span>${KICKS[k][0]}</span><small>${ask===a+'6-'+k?'Confermi?':note}</small></button>`}
 const rideOf=i=>RIDE[i]&&save.ride&&save.ride[i]?RIDE[i]:null;
 function makeRide(i){const g=new THREE.Group(),black=0x141418,dark=0x2a2c33,chrome=0xdfe4ec,white=0xf6f6f6,red=0xd8232a;
  const rod=(a,b,r,col)=>{const A=V(...a),d=V(...b).sub(A),m=cyl(g,r,r,+d.length().toFixed(3),col,0,0,0,1.15,8);m.position.copy(A).addScaledVector(d,.5);m.quaternion.setFromUnitVectors(V(0,1,0),d.normalize())};
@@ -1264,14 +1298,18 @@ function makeRide(i){const g=new THREE.Group(),black=0x141418,dark=0x2a2c33,chro
    const b=a+Math.PI/8;ball(g,.04,0xd9a066,Math.cos(b)*.47,.07,Math.sin(b)*.47,1.15).scale.set(.7,.5,1.3)}
  }
  g.userData.tick=t=>wheels.forEach(o=>o.rotation.x=-t*12);return g}
-function ridePic(i){const k='r'+i;if(pics[k])return pics[k];portrait(i,0);if(!studio)return'';
- const p=new THREE.Group(),m=makeRide(i);p.add(m);m.rotation.y=i===4?0:1.05;m.rotation.x=0;p.position.y=1.1;p.rotation.x=i===4?.6:.12;if(i===4)p.scale.setScalar(1.15);
+function shoot(k,m,o){if(pics[k])return pics[k];portrait(0,0);if(!studio)return'';
+ const p=new THREE.Group();p.add(m());const c=p.children[0];c.position.set(0,0,0);c.rotation.set(0,o.ry,0);p.position.y=1.1;p.rotation.x=o.rx;p.scale.setScalar(o.s);
  studio.sc.add(p);studio.r.render(studio.sc,studio.cm);studio.sc.remove(p);return pics[k]=studio.r.domElement.toDataURL()}
-function rideCard(a,i,j,name,note,o={}){return `<button data-a="${a}" data-i="${i}" data-j="${j}" aria-pressed="${!!o.on}" ${o.off?'disabled':''}><img alt="" class="${o.lock?'lock':''}" src="${j?ridePic(i):portrait(i,skinOf(i))}"><span>${name}</span><small>${ask===a+i+'-'+j?'Confermi?':note}</small></button>`}
+const shoePic=v=>shoot('s'+v,()=>{const g=new THREE.Group();makeShoes(g,v);return g},{ry:2.2,rx:.3,s:1.25});
+/* j=0 mezzo standard, j=1 mezzo alternativo */
+function vehPic(i,j){if(!j&&i===6)return shoePic(save.kick?1:0);const flat=j?i===4:!(i===0||i===3);
+ return shoot((j?'r':'b')+i,()=>j?makeRide(i):makeBoard(i),{ry:j&&i===4?0:1.05,rx:flat?.6:.12,s:j&&i===4?1.15:.88})}
+function rideCard(a,i,j,name,note,o={}){return `<button data-a="${a}" data-i="${i}" data-j="${j}" aria-pressed="${!!o.on}" ${o.off?'disabled':''}><img alt="" class="${o.lock?'lock':''}" src="${vehPic(i,j)}"><span>${name}</span><small>${ask===a+i+'-'+j?'Confermi?':note}</small></button>`}
 const tab={shop:0,locker:0};
 const chTint=i=>'#'+CH[i].bc.toString(16).padStart(6,'0');
 const paintCard=(html,i)=>html.replace('<button ',`<button style="--c:${chTint(i)}" `);
-function drawStore(){if(shopMode==='data')return drawData();const shop=shopMode==='shop',top=$('list').scrollTop,t=tab[shopMode];
+function drawStore(){if(shopMode==='data'||shopMode==='set')return drawData();const shop=shopMode==='shop',top=$('list').scrollTop,t=tab[shopMode];
  const grid=(h,a,empty='Hai già tutto!')=>`<h3>${h}</h3><div class="grid">${a.join('')||empty}</div>`;
  const tabs=names=>`<div class="tabs" role="tablist">${names.map((n,k)=>`<button role="tab" data-tab="${k}" aria-selected="${k===t}">${n}</button>`).join('')}</div>`;
  const buy=(a,i,j,name,p,o={})=>card(a,i,j,name,'● '+p,Object.assign(o,{off:a==='board'&&save.coins<p}));
@@ -1285,17 +1323,17 @@ function drawStore(){if(shopMode==='data')return drawData();const shop=shopMode=
    h+=grid('Tavole di scorta (ne hai '+save.boards+')',[[1,100],[5,450],[12,1000]].map(([n,p])=>buy('board',n,p,n===1?'1 tavola':n+' tavole',p,{ico:'🛹'})))}
   else h+=grid('Potenziamenti',UP.map(([k,n,ico],i)=>{const l=lv(k),max=l>=UPCOST.length;return card('up',i,0,n+'<br>Livello '+(l+1)+' di 5',max?'Al massimo':'● '+UPCOST[l],{ico,off:max||save.coins<UPCOST[l]})}));
  }else{const r=rideOf(sel);
-  h=`<div class="stage" style="--c:${chTint(sel)}"><img alt="" src="${portrait(sel,skinOf(sel))}">${r?`<img alt="" src="${ridePic(sel)}">`:''}<div>${CH[sel].n}<small>${r?r.n:CH[sel].board}</small></div></div>`+tabs(['Personaggi','Vestiti',sel===6?'Scarpe':'Mezzo']);
+  h=`<div class="stage" style="--c:${chTint(sel)}"><img alt="" src="${portrait(sel,skinOf(sel))}"><img alt="" src="${vehPic(sel,r?1:0)}"><div>${CH[sel].n}<small>${r?r.n:sel===6?'Scarpe '+KICKS[save.kick?1:0][0].toLowerCase():CH[sel].board}</small></div></div>`+tabs(['Personaggi','Vestiti',sel===6?'Scarpe':'Mezzo']);
   if(t===0)h+=grid('Chi corre oggi',CH.map((c,i)=>paintCard(card('pick',i,skinOf(i),c.n,hasChar(i)?(i===sel?'In uso':'Scegli'):'Nel negozio',{on:i===sel,lock:!hasChar(i)}),i)));
   else if(t===1)h+=grid('Vestiti di '+CH[sel].n,SKINS[sel].map((k,j)=>paintCard(card('wear',sel,j,k.n,hasSkin(sel,j)?(j===skinOf(sel)?'Indossato':'Indossa'):'Nel negozio',{on:j===skinOf(sel),lock:!hasSkin(sel,j)}),sel)));
-  else if(sel===6)h+=grid('Colore scarpe',KICKS.map((x,k)=>kickCard('kick',k,hasKick(k)?((save.kick||0)===k?'In uso':'Usa'):'Nel negozio',{on:(save.kick||0)===k})));
+  else if(sel===6)h+=grid('Modello scarpe',KICKS.map((x,k)=>kickCard('kick',k,hasKick(k)?((save.kick||0)===k?'In uso':'Usa'):'Nel negozio',{on:(save.kick||0)===k})));
   else h+=grid('Mezzo di '+CH[sel].n,[CH[sel].board,RIDE[sel].n].map((n,j)=>{const own=!j||!!save.own['r'+sel],on=!!rideOf(sel)===!!j;return paintCard(rideCard('ride',sel,j,n,own?(on?'In uso':'Usa'):'Nel negozio',{on,lock:!own}),sel)}));
  }
  $('list').innerHTML=h;$('list').scrollTop=top}
 function openStore(m){shopMode=m;ask='';$('menu').hidden=true;$('store').hidden=false;drawStore();$('list').scrollTop=0}
 $('openLocker').onclick=()=>openStore('locker');$('openShop').onclick=()=>openStore('shop');
 $('storeX').onclick=()=>{$('store').hidden=true;persist();toMenu()};
-$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(shopMode==='data')return dataClick(b);if(b.dataset.tab){tab[shopMode]=+b.dataset.tab;ask='';drawStore();$('list').scrollTop=0;return}const a=b.dataset.a,i=+b.dataset.i,j=+b.dataset.j;
+$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(shopMode==='data'||shopMode==='set')return dataClick(b);if(b.dataset.tab){tab[shopMode]=+b.dataset.tab;ask='';drawStore();$('list').scrollTop=0;return}const a=b.dataset.a,i=+b.dataset.i,j=+b.dataset.j;
  if(a==='pick'){if(!hasChar(i)){tab.shop=0;return openStore('shop')}sel=save.sel=i}
  else if(a==='wear'){if(!hasSkin(i,j)){tab.shop=1;return openStore('shop')}save.skin[i]=j}
  else if(a==='kick'){if(!hasKick(j)){tab.shop=2;return openStore('shop')}save.kick=j}
