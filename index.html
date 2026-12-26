@@ -122,10 +122,10 @@ h1{margin:0;font-size:clamp(38px,11vw,72px);color:var(--sun);transform:rotate(-3
 #intro{position:absolute;inset:0;z-index:10;overflow:hidden;background:linear-gradient(#35286b 55%,#ff6a13);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;cursor:pointer;transition:opacity .45s}
 #intro.out2{opacity:0;pointer-events:none}
 #intro h1{font-size:clamp(56px,19vw,120px);text-align:center;animation:slam .7s cubic-bezier(.2,1.6,.4,1) both}
-#icast{display:flex;justify-content:center;width:100%;max-width:640px;min-height:110px}
-#icast img{width:14%;object-fit:contain;animation:hop .5s cubic-bezier(.2,1.8,.4,1) both}
+#icast{display:grid;grid-template-columns:repeat(4,1fr);justify-items:center;row-gap:6px;width:92%;max-width:420px;grid-template-rows:1fr 1fr;height:clamp(150px,26vh,210px)}
+#icast img{width:100%;height:100%;min-height:0;object-fit:contain;animation:hop .5s cubic-bezier(.2,1.8,.4,1) both}
 #itram{position:relative;width:300px;height:110px;background:var(--tram);border:5px solid var(--ink);border-radius:36px 36px 14px 14px;animation:ride 2.6s .5s cubic-bezier(.2,.7,.8,.3) both}
-#itram i{position:relative;display:inline-block;width:52px;height:42px;margin:16px 0 0 16px;background:var(--sky);border:4px solid var(--ink);border-radius:9px}
+#itram i{box-sizing:border-box;position:relative;display:inline-block;width:52px;height:42px;margin:16px 0 0 16px;background:var(--sky);border:4px solid var(--ink);border-radius:9px}
 #itram b{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-family:var(--disp);color:var(--paper)}
 #itram::before,#itram::after{content:'';position:absolute;bottom:-20px;left:36px;width:34px;height:34px;border-radius:50%;background:var(--ink)}
 #itram::after{left:auto;right:36px}
@@ -1508,7 +1508,7 @@ $('fok').onclick=()=>{if(!fsure){fsure=true;$('fok').textContent='Confermi '+CH[
 /* ---------- animazione di entrata ---------- */
 function intro(){const el=$('intro');el.hidden=false;let done=false;
  const end=()=>{if(done)return;done=true;if(save.starter===undefined)firstShow(0);el.classList.add('out2');setTimeout(()=>el.hidden=true,500)};
- el.onclick=end;setTimeout(()=>{$('icast').innerHTML=CH.map((c,i)=>`<img alt="" src="${portrait(i,0)}" style="animation-delay:${.5+i*.12}s">`).join('');setTimeout(end,3200)},60)}
+ el.onclick=end;setTimeout(()=>{$('icast').innerHTML=CH.map((c,i)=>`<img alt="" src="${portrait(i,0)}" style="animation-delay:${.3+i*.1}s">`).join('');setTimeout(end,3200)},60)}
 intro();
 window.__t={start,show:(i,v)=>{sel=i;preview=null;toMenu();start();clearList(obs);clearList(items);S.next=-400;makeObstacle('full',0,-13,9);makeObstacle(v?'high':'low',1,-7);makeObstacle(v?'low':'high',2,-9);if(v){makeObstacle('low',1,-19);makeObstacle('full',2,-22,7)}S.inv=9;S.chase=0;chaser.g.position.z=20;$('toast').textContent=''},freeze:()=>{state='shot';state='pause'},info:()=>renderer.info.render,skin:(i,j)=>{sel=i;preview=j;toMenu()},jet:()=>{S.jet=6},tour:()=>{tourOn=true;S.tour=S.dist},roof:()=>{S.roof=S.dist},get obs(){return obs},get tun(){return tun},lane,quip,sup:()=>{S.energy=100;useSuper()},ride:()=>{S.board=30},die:()=>{S.inv=0;S.shield=false;S.board=0;const o=makeObstacle('full',S.lane,.2)||obs[obs.length-1];hit(o)},step:(n,f)=>{for(let i=0;i<n;i++){if(f&&state==='run')f(S);if(state==='run')update(1/60)}hud();return{state,dist:S.dist,score:S.score}},pick:i=>{sel=i;toMenu()},get S(){return S}};
 })();
