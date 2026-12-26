@@ -987,7 +987,25 @@ function makeChaser(){const g=new THREE.Group(),uni=map.deco==='egypt'?0x222228:
  const v=makeHero({skin:0xdca680,hair:0x17100c,style:'buzz',top:uni,legs:0x1b2240,shoe:0x111111,arms:'long',buff:1.35,prop:'none'});
  [-1,1].forEach(q=>tube(v.skull,'chm'+q,[surf(q*.004,-.13,.05),surf(q*.09,-.14,.06),surf(q*.19,-.2,.02)],.038,0x17100c));cyl(v.head,.33,.37,.16,uni,0,.34,.01,1.06);box(v.head,.42,.035,.22,0x111111,0,.27,-.38,1.1);ball(v.head,.045,0xffd21f,0,.35,-.37);ball(v.head,.05,0xc5cbd3,.11,-.18,-.42);
  if(map.deco==='egypt')[-.12,.12].forEach(x=>[-1,1].forEach(f=>box(v.torso,.07,.4,.03,0xffffff,x,.34,f*.3)));
- g.add(v.root);const d=new THREE.Group();d.position.set(-1.15,0,.3);box(d,.6,.45,.75,0xc99a62,0,.45,0,1.08);ball(d,.32,0xd8ad76,0,.78,-.42,1.08);box(d,.28,.18,.1,0xf1dfc4,0,.7,-.72);[-.12,.12].forEach(x=>{ball(d,.05,0x111111,x,.84,-.71);ball(d,.1,0x8a5f3a,x*2.2,1.04,-.4)});box(d,.64,.1,.3,0xd92d2d,0,.55,-.3);[-.2,.2].forEach(x=>[-.25,.25].forEach(z=>box(d,.15,.25,.15,0xc99a62,x,.12,z)));g.add(d);
+ g.add(v.root); /* divisa: scritta sulla schiena, distintivo, cinturone, radio e manganello */
+ const t=v.torso,navy=0x111a36,gold=0xffd21f,black=0x141418;
+ sign(t,'POLIZIA',.56,.15,'#ffffff','#14286b',0,.43,.29);
+ box(t,.11,.13,.03,gold,-.15,.45,-.28,1.15);box(t,.07,.34,.03,navy,0,.43,-.285);
+ [-1,1].forEach(q=>box(t,.2,.05,.2,navy,q*.33,.6,0,1.1));
+ cyl(t,.34,.34,.09,black,0,.07,0,1.04,24).scale.z=.74;[-.2,.2].forEach(x=>box(t,.13,.15,.09,black,x,.05,.26,1.1));
+ box(t,.1,.17,.07,black,.25,.55,-.22,1.12);cyl(t,.012,.012,.14,black,.27,.69,-.22,1.2,6);
+ const baton=new THREE.Group();v.arms[1].hand.add(baton);baton.rotation.x=-1.1;cyl(baton,.038,.038,.62,black,0,.24,0,1.18,10);ball(baton,.052,black,0,.56,0,1.15);
+ /* pastore tedesco con zampe, coda e lingua animate */
+ const d=new THREE.Group(),body=new THREE.Group(),tan=0xc98a45,dark=0x3a2a20;d.position.set(-1.15,0,.3);d.add(body);
+ ball(body,.3,tan,0,.6,-.22,1.07).scale.set(1,1.05,1.15);ball(body,.27,tan,0,.57,.26,1.07).scale.set(1,1,1.2);box(body,.4,.3,.5,tan,0,.6,.02,1.06);ball(body,.25,dark,0,.73,.08,1.04).scale.set(1.05,.6,1.7);
+ const head=new THREE.Group();head.position.set(0,.92,-.52);body.add(head);
+ cyl(body,.13,.18,.34,tan,0,.76,-.43,1.08,12).rotation.x=-.6;cyl(body,.17,.18,.08,0xd92d2d,0,.79,-.45,1.08,16).rotation.x=-.6;ball(body,.05,gold,0,.68,-.6,1.2);
+ ball(head,.22,tan,0,0,0,1.08);box(head,.17,.13,.25,tan,0,-.04,-.25,1.1);box(head,.18,.07,.14,dark,0,.01,-.32);ball(head,.055,black,0,.02,-.39,1.2);
+ box(head,.09,.025,.2,0xff6f91,0,-.14,-.3,1.15).rotation.x=.3;
+ [-1,1].forEach(q=>{ball(head,.045,0x0d0806,q*.09,.07,-.18);const e=cyl(head,0,.09,.25,dark,q*.13,.24,.02,1.12,8);e.rotation.z=-q*.25});
+ const legs=[[-.18,-.34],[.18,-.34],[-.18,.34],[.18,.34]].map(([x,z])=>{const l=new THREE.Group();l.position.set(x,.5,z);body.add(l);cyl(l,.085,.06,.42,tan,0,-.2,0,1.1,8);ball(l,.085,dark,0,-.42,-.04,1.12).scale.set(1,.7,1.35);return l});
+ const tail=new THREE.Group();tail.position.set(0,.7,.55);body.add(tail);const tl=cyl(tail,.04,.11,.5,dark,0,.14,.18,1.12,8);tl.rotation.x=.9;
+ d.userData.move=(t,run)=>{const k=t*15;legs.forEach((l,i)=>l.rotation.x=run?Math.sin(k+(i<2?0:Math.PI)+(i%2)*.5)*.85:0);body.rotation.x=run?Math.sin(k)*.08:0;head.rotation.x=run?-Math.sin(k)*.1:Math.sin(t*3)*.06;tail.rotation.y=Math.sin(t*(run?11:6))*.5};g.add(d);
  scene.add(g);return{g,v,d}}
 function reset(){
  clearList(obs);clearList(items);clearList(parts);clearList(shots);
@@ -1184,11 +1202,15 @@ function update(dt){
  sleepers.position.z=(sleepers.position.z+dz)%2;ground.material.map.offset.y=(ground.material.map.offset.y+dz*72/220)%1;
  deco.forEach(d=>{d.m.position.z+=dz;if(d.m.position.z>16)d.m.position.z-=104});
  /* inseguitore */
- if(!(sup&&sel===1)){const g=chaser.g,near=S.stumble>0||S.chase>0,side=player.position.x>0?-.75:.75;
-  const tz=S.stumble>0?2.5+(1-S.stumble/5)*1.5:S.chase>0?3.4:15;
+ if(!(sup&&sel===1)){const g=chaser.g,near=S.stumble>0||S.chase>0,side=player.position.x>0?-.3:.3;
+  const tz=S.stumble>0?1.7+(1-S.stumble/5)*1.2:S.chase>0?2.3:15;
   g.scale.setScalar(.8);g.position.z+=(tz-g.position.z)*Math.min(1,dt*(near?5:2));g.position.x+=(player.position.x+side-g.position.x)*Math.min(1,dt*9);
   let hop=0;for(const q of obs)if(Math.abs(LANES[q.lane]-g.position.x)<1.3&&Math.abs(q.m.position.z-g.position.z)<q.len/2+1.3)hop=Math.max(hop,q.type==='full'?3:q.type==='ramp'?2:q.type==='high'?2.8:q.base+1.3);
-  g.position.y+=(hop-g.position.y)*Math.min(1,dt*16);chaser.d.position.x=side>0?.55:-.55;chaser.d.position.z=.7}
+  g.position.y+=(hop-g.position.y)*Math.min(1,dt*16);chaser.d.position.x=side>0?-.8:.8;chaser.d.position.z=-.15;
+  /* niente compenetrazioni: chi è a terra resta fuori dai treni delle corsie accanto */
+  const mine=LANES.reduce((a,x)=>Math.abs(x-g.position.x)<Math.abs(a-g.position.x)?x:a);
+  for(const q of obs){const x=LANES[q.lane];if((q.type!=='full'&&q.type!=='ramp')||q.hal||x===mine||g.position.y>2.4||Math.abs(q.m.position.z-g.position.z)>q.len/2+1.3)continue;
+   const gap=1.72;if(Math.abs(g.position.x-x)<gap)g.position.x=x+Math.sign(mine-x)*gap}}
  chaser.g.visible=chaser.g.position.z<8;
  /* battuta a schermo */
  if(sayT>0){sayT-=dt;if(sayT<=0)$('say').hidden=true}
@@ -1209,7 +1231,7 @@ function menuInfo(){const c=CH[sel];
  $('info').innerHTML=`<h2>${c.n}</h2><p><b>${MAPS[startMap()].n}</b> · ${(rideOf(sel)||{n:c.board}).n}</p><p><b>${c.sup}:</b> ${c.desc}</p><p>● ${save.coins} monete · ${save.boards} tavole · record ${save.best}</p><p>Punti x${save.mult} · record con ${c.n}: ${+save.rec['c'+sel]||0} · in questa zona: ${+save.rec['m'+startMap()]||0}</p>`;
  $('mapB').textContent='Mappa: '+(save.map<0?'del personaggio':MAPS[save.map].n);$('gift').hidden=save.day===new Date().toDateString()}
 function toMenu(){state='menu';$('say').hidden=true;['hud','over','pause'].forEach(i=>$(i).hidden=true);$('menu').hidden=false;reset();chaser.g.visible=false;menuInfo()}
-function start(){preview=null;audioInit();try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}reset();state='run';chaser.g.position.set(.75,0,3.4);chaser.g.scale.setScalar(.8);['menu','over','pause'].forEach(i=>$(i).hidden=true);$('hud').hidden=false;down=null;$('hint').hidden=false;clearTimeout(window.hintT);window.hintT=setTimeout(()=>$('hint').hidden=true,4500);
+function start(){preview=null;audioInit();try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}reset();state='run';chaser.g.position.set(.3,0,2.3);chaser.g.scale.setScalar(.8);['menu','over','pause'].forEach(i=>$(i).hidden=true);$('hud').hidden=false;down=null;$('hint').hidden=false;clearTimeout(window.hintT);window.hintT=setTimeout(()=>$('hint').hidden=true,4500);
  if(matchMedia('(pointer:coarse)').matches&&!document.fullscreenElement){try{const p=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();p&&p.catch(()=>{})}catch(e){}}
  document.activeElement&&document.activeElement.blur();toast(map.n,2)}
 const pause=()=>{if(state==='run'){state='pause';$('pmis').innerHTML=save.mis.map(misText).join('<br>');$('pause').hidden=false}};
@@ -1446,7 +1468,7 @@ function play(dt){
  hero.jet.g.visible=S.jet>0;if(hero.pack)hero.pack.visible=!(S.jet>0);if(S.jet>0){hero.jet.fl.forEach(f=>f.scale.set(.85+Math.random()*.3,.75+Math.random()*.55,.85+Math.random()*.3));smoke(1,S.y+.35,.75)}
  const mode=S.jet>0?'jet':flying()?'fly':S.slide>0?'slide':moto?'moto':riding?'ride':air?'jump':'run';
  animate(hero,S.t,mode,dt,sup&&sel===5?{id:5,p:0}:sup&&sel===6&&mode==='run'?{id:6,p:0}:null);
- animate(chaser.v,S.t+.3,'run',dt);chaser.d.position.y=Math.abs(Math.sin(S.t*15))*.12;
+ animate(chaser.v,S.t+.3,'run',dt);chaser.d.position.y=Math.abs(Math.sin(S.t*15))*.12;chaser.d.userData.move(S.t,true);
  board.visible=riding||jet||moto;const[by,lift]=R?R.d:DECK[sel];
  board.position.set(0,by+Math.sin(S.t*8)*.02,0);board.scale.setScalar(1);
  const climb=obs.some(o=>o.type==='ramp'&&o.lane===S.lane&&Math.abs(o.m.position.z)<o.len/2);
@@ -1478,7 +1500,7 @@ function frame(now){const dt=Math.min(.05,(now-prev)/1000);prev=now;requestAnima
  else if(state==='run'&&S.cine>0){cam.clearViewOffset();cine(dt)}
  else if(state!=='pause'&&state!=='chance'){cam.clearViewOffset();
   if(state==='run'){obs.concat(items).forEach(o=>o.m.visible=true);play(dt)}
-  else{animate(hero,clock,'dead',dt);animate(chaser.v,clock,'idle',dt)}
+  else{animate(hero,clock,'dead',dt);animate(chaser.v,clock,'idle',dt);chaser.d.userData.move(clock,false)}
   const k=Math.min(1,dt*6);cam.position.x+=(player.position.x*.6-cam.position.x)*k;cam.position.y+=((portrait?5.4:4.4)+S.y*.6-cam.position.y)*k;cam.position.z+=((portrait?8:6.8)-cam.position.z)*k;
   cam.fov=(portrait?68:60)+(S.speed-14)*.5+(S.sup>0&&sel>2?8:0);cam.lookAt(cam.position.x*.8,1.4+S.y*.5,-7);if(S.sup>0&&sel===7&&!matchMedia('(prefers-reduced-motion:reduce)').matches)cam.rotateZ(Math.sin(S.t*2.4)*.07);if(S.shake>0){S.shake-=dt;cam.position.x+=(Math.random()-.5)*S.shake*.6;cam.position.y+=(Math.random()-.5)*S.shake*.6}}
  if(state!=='pause'){deco.forEach(d=>{const z=d.m.position.z;d.m.visible=!tun||z>tun.m.position.z+9||z<tun.m.position.z-TL-9});sky(dt);const gr=state==='run'?S.ground:0,up=Math.max(0,player.position.y-gr);blob.position.y=gr-player.position.y+.015;blob.scale.setScalar(Math.max(.4,1-up*.18))}
