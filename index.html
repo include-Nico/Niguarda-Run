@@ -860,16 +860,28 @@ const pickVoice=()=>{const l=itVoices();return l[0]};
 let clips={},rec=null,playing=null;
 try{clips=JSON.parse(localStorage.getItem('niguardavoci')||'{}')}catch(e){}
 const saveClips=()=>{try{localStorage.setItem('niguardavoci',JSON.stringify(clips));return true}catch(e){return false}};
-async function playClip(t){try{audioInit();const bin=atob(clips[t].split(',')[1]),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);
- const buf=await AC.decodeAudioData(a.buffer),d=buf.getChannelData(0);let i=0;while(i<d.length&&Math.abs(d[i])<.03)i++;
- const src=AC.createBufferSource();src.buffer=buf;src.connect(AC.destination);try{playing&&playing.stop()}catch(e){}playing=src;src.start(0,i<d.length?Math.max(0,i/buf.sampleRate-.05):0)}catch(e){}}
-async function record(t,done){if(rec){rec.stop();return}
+/* ogni registrazione viene preparata una volta sola (silenzi tagliati, volume alzato), così parte subito */
+const bufs={};
+function prepare(t){const url=clips[t];if(!url)return Promise.resolve(null);if(bufs[t]&&bufs[t].url===url)return bufs[t].p;
+ const p=(async()=>{try{audioInit();const bin=atob(url.split(',')[1]),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);
+  const raw=await new Promise((ok,no)=>AC.decodeAudioData(a.buffer,ok,no)),d=raw.getChannelData(0);
+  let peak=0;for(let i=0;i<d.length;i++)peak=Math.max(peak,Math.abs(d[i]));if(peak<.01)return null;
+  const th=peak*.08;let from=0,to=d.length-1;while(from<to&&Math.abs(d[from])<th)from++;while(to>from&&Math.abs(d[to])<th)to--;
+  from=Math.max(0,from-(raw.sampleRate*.03|0));to=Math.min(d.length,to+(raw.sampleRate*.12|0));
+  const out=AC.createBuffer(1,Math.max(1,to-from),raw.sampleRate),o=out.getChannelData(0),g=Math.min(12,.95/peak);for(let i=0;i<o.length;i++)o[i]=d[from+i]*g;return out}catch(e){return null}})();
+ bufs[t]={url,p};return p}
+async function playClip(t){audioInit();const buf=await prepare(t);if(!buf)return;try{playing&&playing.stop()}catch(e){}const src=AC.createBufferSource();src.buffer=buf;src.connect(AC.destination);playing=src;src.start()}
+const session=v=>{try{if(navigator.audioSession)navigator.audioSession.type=v}catch(e){}};
+let opening=false;
+async function record(t,done,ready){if(rec){if(rec.state==='recording'){const r=rec;setTimeout(()=>r.state==='recording'&&r.stop(),250)}return}if(opening)return;
  if(!navigator.mediaDevices||!window.MediaRecorder)return done('Qui il microfono non è disponibile: apri il gioco dal sito o dall’icona sulla Home.');
- let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){return done('Microfono non autorizzato: consentilo nelle impostazioni del browser.')}
- const parts=[],r=new MediaRecorder(stream);rec=r;r.ondataavailable=e=>parts.push(e.data);
- r.onstop=()=>{rec=null;stream.getTracks().forEach(x=>x.stop());const f=new FileReader();f.onload=()=>{const old=clips[t];clips[t]=f.result;if(saveClips())return done('Registrata.');
-   old?clips[t]=old:delete clips[t];done('Spazio pieno: cancella qualche registrazione.')};f.readAsDataURL(new Blob(parts,{type:r.mimeType}))};
- r.start();setTimeout(()=>{if(r.state==='recording')r.stop()},4000)}
+ audioInit();opening=true;session('play-and-record');let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){opening=false;session('auto');return done('Microfono non autorizzato: consentilo nelle impostazioni del browser.')}
+ const parts=[],r=new MediaRecorder(stream);rec=r;opening=false;r.ondataavailable=e=>parts.push(e.data);
+ r.onstart=()=>{ready();setTimeout(()=>{if(r.state==='recording')r.stop()},5000)};
+ r.onstop=()=>{rec=null;stream.getTracks().forEach(x=>x.stop());session('auto');const f=new FileReader();f.onload=async()=>{const old=clips[t],undo=m=>{old?clips[t]=old:delete clips[t];done(m)};clips[t]=f.result;
+   if(!await prepare(t))return undo('Non ho sentito niente: riprova, più vicino al microfono.');
+   if(!saveClips())return undo('Spazio pieno: cancella qualche registrazione.');done('Registrata, ora la senti.');setTimeout(()=>playClip(t),300)};f.readAsDataURL(new Blob(parts,{type:r.mimeType}))};
+ r.start()}
 function speak(t){if(muted||!save.au.v)return;if(clips[t])return playClip(t);if(!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(SPOKEN[t]||t);u.lang='it-IT';const v=pickVoice();if(v)u.voice=v;u.rate=1;speechSynthesis.speak(u)}catch(e){}}
 
 /* ---------- mondo ---------- */
@@ -1486,7 +1498,7 @@ function menuInfo(){const c=CH[sel];
  $('info').innerHTML=`<h2>${c.n}</h2><p><b>${MAPS[startMap()].n}</b> · ${(rideOf(sel)||{n:c.board}).n}</p><p><b>${c.sup}:</b> ${c.desc}</p><p>● ${save.coins} monete · ${save.boards} tavole · record ${save.best}</p><p>Punti x${save.mult} · record con ${c.n}: ${+save.rec['c'+sel]||0} · in questa zona: ${+save.rec['m'+startMap()]||0}</p>`;
  $('mapB').textContent='Mappa: '+(save.map<0?'del personaggio':MAPS[save.map].n);$('gift').hidden=save.day===new Date().toDateString()}
 function toMenu(){state='menu';$('say').hidden=true;['hud','over','pause'].forEach(i=>$(i).hidden=true);$('menu').hidden=false;reset();chaser.g.visible=false;menuInfo()}
-function start(){preview=null;audioInit();try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}reset();state='run';chaser.g.position.set(.3,0,2.3);chaser.g.scale.setScalar(.8);['menu','over','pause'].forEach(i=>$(i).hidden=true);$('hud').hidden=false;down=null;$('hint').hidden=false;clearTimeout(window.hintT);window.hintT=setTimeout(()=>$('hint').hidden=true,4500);
+function start(){preview=null;audioInit();Object.keys(clips).forEach(prepare);try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}reset();state='run';chaser.g.position.set(.3,0,2.3);chaser.g.scale.setScalar(.8);['menu','over','pause'].forEach(i=>$(i).hidden=true);$('hud').hidden=false;down=null;$('hint').hidden=false;clearTimeout(window.hintT);window.hintT=setTimeout(()=>$('hint').hidden=true,4500);
  if(matchMedia('(pointer:coarse)').matches&&!document.fullscreenElement){try{const p=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();p&&p.catch(()=>{})}catch(e){}}
  document.activeElement&&document.activeElement.blur();toast(map.n,2)}
 const pause=()=>{if(state==='run'){state='pause';$('pmis').innerHTML=save.mis.map(misText).join('<br>')+wordCard();$('pause').hidden=false}};
@@ -1519,13 +1531,13 @@ function drawData(){if($('recBox')){recOpen=$('recBox').open;recOpenG=new Set([.
 const au=(k,n)=>`<button data-au="${k}" aria-pressed="${!!save.au[k]}">${n}: ${save.au[k]?'sì':'no'}</button>`;
  $('wallet').textContent=shopMode==='set'?'':'Punti x'+save.mult;
  if(shopMode==='set'){$('storeT').textContent='Impostazioni';
-  $('list').innerHTML=`<h3>Audio</h3><div class="row">${au('m','Musica')}${au('e','Effetti')}${au('v','Voce')}</div><details id="recBox" style="margin-top:14px" ${recOpen?'open':''}><summary class="card" style="cursor:pointer">🎙️ Registra le tue frasi al posto della voce finta</summary><p>Tocca Registra, di’ la frase, poi tocca Stop (massimo 4 secondi). Le frasi non registrate usano la voce standard.</p>${recList()}<p id="recMsg" role="status"></p></details><h3>Salvataggio</h3><textarea id="code" rows="4" placeholder="Incolla qui un codice da importare"></textarea><div class="row"><button data-s="out">Esporta</button><button data-s="in">Importa</button></div><p id="msg" role="status"></p>`;return}
+  $('list').innerHTML=`<h3>Audio</h3><div class="row">${au('m','Musica')}${au('e','Effetti')}${au('v','Voce')}</div><details id="recBox" style="margin-top:14px" ${recOpen?'open':''}><summary class="card" style="cursor:pointer">🎙️ Registra le tue frasi al posto della voce finta</summary><p>Tocca Registra, aspetta il pallino rosso 🔴, di’ la frase e tocca di nuovo (massimo 5 secondi). Le frasi non registrate usano la voce standard.</p>${recList()}<p id="recMsg" role="status"></p></details><h3>Salvataggio</h3><textarea id="code" rows="4" placeholder="Incolla qui un codice da importare"></textarea><div class="row"><button data-s="out">Esporta</button><button data-s="in">Importa</button></div><p id="msg" role="status"></p>`;return}
  $('storeT').textContent='Missioni';
  $('list').innerHTML=`<h3>Obiettivi</h3>${wordCard()}${save.mis.map(m=>`<div class="card">${misText(m)}<progress max="${m.n}" value="${m.p}"></progress></div>`).join('')}<h3>Top 5</h3>${save.top.map((t,i)=>`<div class="card">${i+1}. ${+t.s} · ${CH[t.c]?CH[t.c].n:''}</div>`).join('')||'<p>Fai una corsa per entrare in classifica.</p>'}`}
 function dataClick(b){const d=b.dataset;
  if(d.play!==undefined)return playClip(PHRASES()[+d.play]);
  if(d.del!==undefined){delete clips[PHRASES()[+d.del]];saveClips();return drawData()}
- if(d.rec!==undefined){const going=!!rec;record(PHRASES()[+d.rec],m=>{if(shopMode==='set'&&!$('store').hidden){drawData();$('recMsg').textContent=m}});if(!going){b.textContent='⏹ Stop';$('recMsg').textContent='Parla adesso…'}return}const k=b.dataset.au;if(k){save.au[k]=save.au[k]?0:1;persist();return drawData()}
+ if(d.rec!==undefined){if(rec||opening)return record('',()=>{});b.textContent='⏳ Aspetta…';record(PHRASES()[+d.rec],m=>{if(shopMode==='set'&&!$('store').hidden){drawData();const e=b.dataset.rec,n=document.querySelector(`[data-rec="${e}"]`);if(n)n.closest('.card').insertAdjacentHTML('beforeend',`<p role="status">${m}</p>`)}},()=>{b.textContent='🔴 Parla ora · tocca per fermare'});return}const k=b.dataset.au;if(k){save.au[k]=save.au[k]?0:1;persist();return drawData()}
  const t=$('code'),msg=x=>$('msg').textContent=x;
  if(b.dataset.s==='out'){t.value=btoa(unescape(encodeURIComponent(JSON.stringify(save))));t.select();const ok=()=>msg('Codice copiato.'),no=()=>msg('Copia a mano il codice selezionato.');navigator.clipboard?navigator.clipboard.writeText(t.value).then(ok,no):no()}
  else{try{const d=JSON.parse(decodeURIComponent(escape(atob(t.value.trim()))));if(!Number.isFinite(d.coins)||!d.own||!d.skin||!Array.isArray(d.mis)||!d.mis.every(m=>MIS[m.t])||!Array.isArray(d.top))throw 0;
