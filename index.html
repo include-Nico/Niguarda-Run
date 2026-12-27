@@ -853,10 +853,24 @@ function music(map,slow){if(!AC||muted||!save.au.m)return;inMusic=true;const ste
   nextBeat+=step}inMusic=false}
 /* come va letta ad alta voce (la scritta a schermo resta quella giusta) */
 const SPOKEN={'Cosa dice Nietzsche?':'Cosa dice Nìce?','Fasssscisti!':'Fa, scisti!','Azz, beddu Tony!':'Azzz, beddu Toni!','Azz!':'Azzz!'};
-/* voci italiane del telefono: quella scelta nelle Impostazioni, altrimenti la stessa della pagina di prova */
+/* voce standard: la prima italiana del telefono */
 const itVoices=()=>(window.speechSynthesis&&speechSynthesis.getVoices?speechSynthesis.getVoices():[]).filter(v=>/^it\b/i.test(v.lang));
-const pickVoice=()=>{const l=itVoices();return l.find(v=>v.name===save.voice)||l[0]};
-function speak(t){if(muted||!save.au.v||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(SPOKEN[t]||t);u.lang='it-IT';const v=pickVoice();if(v)u.voice=v;u.rate=1;speechSynthesis.speak(u)}catch(e){}}
+const pickVoice=()=>{const l=itVoices();return l[0]};
+/* frasi registrate col microfono: se ci sono, sostituiscono la voce del telefono (restano su questo dispositivo) */
+let clips={},rec=null,playing=null;
+try{clips=JSON.parse(localStorage.getItem('niguardavoci')||'{}')}catch(e){}
+const saveClips=()=>{try{localStorage.setItem('niguardavoci',JSON.stringify(clips));return true}catch(e){return false}};
+async function playClip(t){try{audioInit();const bin=atob(clips[t].split(',')[1]),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);
+ const buf=await AC.decodeAudioData(a.buffer),d=buf.getChannelData(0);let i=0;while(i<d.length&&Math.abs(d[i])<.03)i++;
+ const src=AC.createBufferSource();src.buffer=buf;src.connect(AC.destination);try{playing&&playing.stop()}catch(e){}playing=src;src.start(0,i<d.length?Math.max(0,i/buf.sampleRate-.05):0)}catch(e){}}
+async function record(t,done){if(rec){rec.stop();return}
+ if(!navigator.mediaDevices||!window.MediaRecorder)return done('Qui il microfono non è disponibile: apri il gioco dal sito o dall’icona sulla Home.');
+ let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){return done('Microfono non autorizzato: consentilo nelle impostazioni del browser.')}
+ const parts=[],r=new MediaRecorder(stream);rec=r;r.ondataavailable=e=>parts.push(e.data);
+ r.onstop=()=>{rec=null;stream.getTracks().forEach(x=>x.stop());const f=new FileReader();f.onload=()=>{const old=clips[t];clips[t]=f.result;if(saveClips())return done('Registrata.');
+   old?clips[t]=old:delete clips[t];done('Spazio pieno: cancella qualche registrazione.')};f.readAsDataURL(new Blob(parts,{type:r.mimeType}))};
+ r.start();setTimeout(()=>{if(r.state==='recording')r.stop()},4000)}
+function speak(t){if(muted||!save.au.v)return;if(clips[t])return playClip(t);if(!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(SPOKEN[t]||t);u.lang='it-IT';const v=pickVoice();if(v)u.voice=v;u.rate=1;speechSynthesis.speak(u)}catch(e){}}
 
 /* ---------- mondo ---------- */
 const world=new THREE.Group();scene.add(world);
@@ -1491,15 +1505,28 @@ function portrait(i,j){const k=i+'-'+j+(i===6?'-'+(save.kick||0):'');if(pics[k])
   return pics[k]=studio.r.domElement.toDataURL()}catch(e){return''}}
 function card(a,i,j,name,note,o={}){const key=a+i+'-'+j;
  return `<button data-a="${a}" data-i="${i}" data-j="${j}" aria-pressed="${!!o.on}" ${o.off?'disabled':''}>${o.ico?`<span style="font-size:44px">${o.ico}</span>`:`<img alt="" class="${o.lock?'lock':''}" src="${portrait(i,j)}">`}<span>${name}</span><small>${ask===key?'Confermi?':note}</small></button>`}
-function drawData(){const au=(k,n)=>`<button data-au="${k}" aria-pressed="${!!save.au[k]}">${n}: ${save.au[k]?'sì':'no'}</button>`;
+let recOpen=false;
+const PHRASES=()=>[...new Set(['Azz!','Beddu!','Biglietto, prego!','e dove mi porti!!!','spero sia il Brugay',...CH[8].q,CH[8].say,...CH.flatMap(c=>[c.say,...(c.q||[])])])];
+/* frasi comuni e quando si sentono; quelle dei personaggi partono con la Super */
+const COMMON=[['Azz!','quando sbatti contro un ostacolo'],['Beddu!','a volte, dopo una sfiorata'],['Biglietto, prego!','il controllore, quando ti prende'],
+ ['e dove mi porti!!!','a volte, entrando in un tunnel del World Tour'],['spero sia il Brugay','a volte, entrando in un tunnel del World Tour']];
+let recOpenG=new Set();
+const recRow=(t,when)=>{const i=PHRASES().indexOf(t);return `<div class="card">${t.replace(/</g,'&lt;')}${clips[t]?' ✅':''}${when?`<br><small>${when}</small>`:''}<div class="row" style="margin-top:6px"><button data-rec="${i}">🎙️ Registra</button>${clips[t]?`<button data-play="${i}">▶ Ascolta</button><button data-del="${i}">Cancella</button>`:''}</div></div>`};
+const recGroup=(id,title,when,rows)=>`<details data-g="${id}" ${recOpenG.has(id)?'open':''}><summary class="card" style="cursor:pointer"><b>${title}</b> · ${rows.filter(r=>clips[r[0]]).length}/${rows.length}<br><small>${when}</small></summary><div style="margin-left:10px">${rows.map(r=>recRow(...r)).join('')}</div></details>`;
+const recList=()=>recGroup('tutti','Tutti i personaggi','Frasi comuni: una registrazione vale per tutti',COMMON)+
+ CH.map((c,n)=>recGroup('c'+n,c.n,'Quando attiva la Super ne dice una a caso',[...new Set([c.say,...(c.q||[])])].map(t=>[t,COMMON.some(x=>x[0]===t)?'uguale alla frase comune: stessa registrazione':'']))).join('');
+function drawData(){if($('recBox')){recOpen=$('recBox').open;recOpenG=new Set([...document.querySelectorAll('#recBox details[open]')].map(e=>e.dataset.g))}
+const au=(k,n)=>`<button data-au="${k}" aria-pressed="${!!save.au[k]}">${n}: ${save.au[k]?'sì':'no'}</button>`;
  $('wallet').textContent=shopMode==='set'?'':'Punti x'+save.mult;
  if(shopMode==='set'){$('storeT').textContent='Impostazioni';
-  $('list').innerHTML=`<h3>Audio</h3><div class="row">${au('m','Musica')}${au('e','Effetti')}${au('v','Voce')}</div><h3>Voce dei personaggi</h3><select id="voiceSel" style="width:100%;padding:8px;font-size:16px"><option value="">Predefinita (come la pagina di prova)</option>${itVoices().map(v=>`<option value="${v.name.replace(/"/g,'&quot;')}" ${save.voice===v.name?'selected':''}>${v.name.replace(/</g,'&lt;')}</option>`).join('')}</select><div class="row" style="margin-top:8px"><button data-s="voce">Prova la voce</button></div><p>Versione voce 4</p><h3>Salvataggio</h3><textarea id="code" rows="4" placeholder="Incolla qui un codice da importare"></textarea><div class="row"><button data-s="out">Esporta</button><button data-s="in">Importa</button></div><p id="msg" role="status"></p>`;return}
+  $('list').innerHTML=`<h3>Audio</h3><div class="row">${au('m','Musica')}${au('e','Effetti')}${au('v','Voce')}</div><details id="recBox" style="margin-top:14px" ${recOpen?'open':''}><summary class="card" style="cursor:pointer">🎙️ Registra le tue frasi al posto della voce finta</summary><p>Tocca Registra, di’ la frase, poi tocca Stop (massimo 4 secondi). Le frasi non registrate usano la voce standard.</p>${recList()}<p id="recMsg" role="status"></p></details><h3>Salvataggio</h3><textarea id="code" rows="4" placeholder="Incolla qui un codice da importare"></textarea><div class="row"><button data-s="out">Esporta</button><button data-s="in">Importa</button></div><p id="msg" role="status"></p>`;return}
  $('storeT').textContent='Missioni';
  $('list').innerHTML=`<h3>Obiettivi</h3>${wordCard()}${save.mis.map(m=>`<div class="card">${misText(m)}<progress max="${m.n}" value="${m.p}"></progress></div>`).join('')}<h3>Top 5</h3>${save.top.map((t,i)=>`<div class="card">${i+1}. ${+t.s} · ${CH[t.c]?CH[t.c].n:''}</div>`).join('')||'<p>Fai una corsa per entrare in classifica.</p>'}`}
-function dataClick(b){const k=b.dataset.au;if(k){save.au[k]=save.au[k]?0:1;persist();return drawData()}
+function dataClick(b){const d=b.dataset;
+ if(d.play!==undefined)return playClip(PHRASES()[+d.play]);
+ if(d.del!==undefined){delete clips[PHRASES()[+d.del]];saveClips();return drawData()}
+ if(d.rec!==undefined){const going=!!rec;record(PHRASES()[+d.rec],m=>{if(shopMode==='set'&&!$('store').hidden){drawData();$('recMsg').textContent=m}});if(!going){b.textContent='⏹ Stop';$('recMsg').textContent='Parla adesso…'}return}const k=b.dataset.au;if(k){save.au[k]=save.au[k]?0:1;persist();return drawData()}
  const t=$('code'),msg=x=>$('msg').textContent=x;
- if(b.dataset.s==='voce'){const l=['Cosa dice Nietzsche?','Azz, beddu Tony!','Fasssscisti!'];dataClick.n=((dataClick.n??-1)+1)%3;if(!save.au.v||muted)return msg('La voce è disattivata.');return speak(l[dataClick.n])}
  if(b.dataset.s==='out'){t.value=btoa(unescape(encodeURIComponent(JSON.stringify(save))));t.select();const ok=()=>msg('Codice copiato.'),no=()=>msg('Copia a mano il codice selezionato.');navigator.clipboard?navigator.clipboard.writeText(t.value).then(ok,no):no()}
  else{try{const d=JSON.parse(decodeURIComponent(escape(atob(t.value.trim()))));if(!Number.isFinite(d.coins)||!d.own||!d.skin||!Array.isArray(d.mis)||!d.mis.every(m=>MIS[m.t])||!Array.isArray(d.top))throw 0;
    for(const i in d.skin)if(!SKINS[i]||!SKINS[i][d.skin[i]])delete d.skin[i];Object.assign(save,d);sel=hasChar(save.sel||0)?save.sel||0:0;persist();drawData();$('msg').textContent='Salvataggio importato.'}catch(e){msg('Codice non valido: copialo di nuovo per intero.')}}}
@@ -1658,8 +1685,6 @@ function drawStore(){if(shopMode==='data'||shopMode==='set')return drawData();co
 function openStore(m){shopMode=m;ask='';$('menu').hidden=true;$('store').hidden=false;drawStore();$('list').scrollTop=0}
 $('openLocker').onclick=()=>openStore('locker');$('openShop').onclick=()=>openStore('shop');
 $('storeX').onclick=()=>{$('store').hidden=true;persist();toMenu()};
-$('list').onchange=e=>{if(e.target.id==='voiceSel'){save.voice=e.target.value;persist()}};
-if(window.speechSynthesis&&speechSynthesis.addEventListener)speechSynthesis.addEventListener('voiceschanged',()=>{if(shopMode==='set'&&!$('store').hidden)drawData()});
 $('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(shopMode==='data'||shopMode==='set')return dataClick(b);if(b.dataset.tab){tab[shopMode]=+b.dataset.tab;ask='';drawStore();$('list').scrollTop=0;return}const a=b.dataset.a,i=+b.dataset.i,j=+b.dataset.j;
  if(a==='pick'){if(!hasChar(i)){tab.shop=0;return openStore('shop')}sel=save.sel=i}
  else if(a==='wear'){if(!hasSkin(i,j)){tab.shop=1;return openStore('shop')}save.skin[i]=j}
