@@ -32,6 +32,14 @@
 #hud .round{border-width:4px;box-shadow:inset 0 7px 0 rgba(255,255,255,.45),0 6px 0 var(--ink)}
 #fx.rush{background:repeating-conic-gradient(rgba(255,255,255,.55) 0 .6deg,transparent .6deg 9deg);-webkit-mask:radial-gradient(transparent 48%,#000 80%);mask:radial-gradient(transparent 48%,#000 80%);animation:rush .18s steps(2) infinite}
 @keyframes rush{50%{transform:scale(1.07) rotate(2deg)}}
+#hsBtn{position:absolute;left:50%;top:36%;transform:translateX(-50%);z-index:4;white-space:nowrap;font-size:24px;padding:12px 22px;background:var(--sun);animation:hsp .5s infinite alternate}
+@keyframes hsp{to{transform:translateX(-50%) scale(1.1)}}
+.word{display:flex;gap:4px;margin:8px 0}.word b{font-family:var(--disp);font-weight:400;width:26px;height:30px;line-height:30px;text-align:center;border:2px solid var(--paper);border-radius:7px;background:var(--ink);color:#8a86a0}
+.word b.on{background:var(--sun);color:var(--ink)}.word b.next{color:var(--paper);border-color:var(--sun)}
+#word:not([hidden]){position:absolute;left:0;right:0;top:31%;justify-content:center;z-index:5;pointer-events:none}
+#pmis .word,.card .word{justify-content:center}
+#chest{position:absolute;left:0;right:0;top:40%;z-index:5;text-align:center;font-size:30px;pointer-events:none;animation:chest .5s cubic-bezier(.2,1.8,.4,1)}
+#chest span{font-size:90px;display:block}@keyframes chest{from{transform:scale(.2) rotate(-20deg)}}
 </style></head><body>
 <title>Niguarda Run</title>
 <meta name="claude:search" content="Gioco endless runner 3D a tre corsie in italiano. Si sceglie uno dei otto personaggi cartoon, si schivano tram e barriere, si attivano tavole e super abilità. Si gioca con swipe o tastiera, in stile graffiti milanese.">
@@ -195,6 +203,9 @@ h1{margin:0;font-size:clamp(38px,11vw,72px);color:var(--sun);transform:rotate(-3
   <div id="hint" hidden>Swipe: muoviti, salta, scivola<br>Doppio tap: tavola<br>Tieni premuto: super</div>
   <div id="hold" hidden></div>
   <div id="toast" class="disp out" role="status"></div>
+  <button id="hsBtn" hidden></button>
+  <div id="chest" role="status" hidden></div>
+  <div id="word" class="word" role="status" hidden></div>
   <div id="say" role="status" hidden></div>
  </div>
  <div id="chance" class="layer modal" hidden><h2 class="out">Il controllore!</h2><div>Ti restano <b id="left">5</b> secondi</div><button id="pay"></button><button id="nopay">No, grazie</button></div>
@@ -268,6 +279,7 @@ const SKINS=[
 let save={coins:0,boards:3,best:0,own:{},skin:{}};
 try{Object.assign(save,JSON.parse(localStorage.getItem('niguardarun')||'{}'))}catch(e){}
 const persist=()=>{try{localStorage.setItem('niguardarun',JSON.stringify(save))}catch(e){}};
+if(save.hs===undefined)save.hs=1; /* il primo HeadStart è in regalo */
 
 /* ---------- mondo curvo: vale per tutti i materiali ---------- */
 const BEND={value:new THREE.Vector2(0,.0011)};
@@ -1088,6 +1100,33 @@ function spawnRow(z){
  else if(Math.random()<.75)for(let i=0;i<5;i++)makeItem('coin',free,z-maxLen-1-i*1.3,.8);
  return gap}
 
+/* ---------- parola del giorno ---------- */
+const HUNT=['BICO','NIGUA','CASSI','DAJE','BOMBA','CRAZY','FOLLE','SEFFA','BEDDU'];
+function hunt(){const d=new Date(),day=d.toDateString();
+ if(!save.hunt||save.hunt.day!==day)save.hunt={day,w:HUNT[Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)%HUNT.length],n:0};
+ return save.hunt}
+const wordCard=()=>`<div class="card">Parola del giorno: completala e apri la cassa (${hunt().n}/${hunt().w.length})<div class="word">${wordHtml()}</div></div>`;
+const wordHtml=()=>{const h=hunt();return [...h.w].map((c,i)=>`<b class="${i<h.n?'on':i===h.n?'next':''}">${c}</b>`).join('')};
+function makeLetter(ch,lane,z){const g=new THREE.Group();box(g,.82,.82,.2,mats.coin||0xffcc1f,0,0,0,1.12);sign(g,ch,.72,.72,null,'#ffffff',0,0,.115);
+ halo(g,0x22e8ff);cyl(g,.05,.05,5,glow(0xfff6a0),0,3.4,0);g.position.set(LANES[lane],.95,z);scene.add(g);items.push({m:g,kind:'letter',ch})}
+/* la lettera arriva solo in una corsia libera nel momento in cui ti raggiunge (treni in movimento compresi) */
+function spawnLetter(dt){const h=hunt();if(h.n>=h.w.length)return;S.letT=(S.letT===undefined?4:S.letT)-dt;
+ if(S.letT>0||tun||flying()||items.some(i=>i.kind==='letter'))return;const z=-60;
+ const l=[S.free,1,0,2].find(l=>!obs.some(o=>o.lane===l&&Math.abs(o.m.position.z-z*(1+(o.k||0)))<o.len/2+8));
+ if(l!==undefined){makeLetter(h.w[h.n],l,z);S.letT=5}}
+let chestT;
+function openChest(){const q=Math.random();let txt;
+ if(q<.5){const n=200+50*(Math.random()*7|0);save.coins+=n;txt='+'+n+' monete'}
+ else if(q<.75){const n=1+(Math.random()*2|0);save.hs+=n;txt='+'+n+' HeadStart'}
+ else{const n=2+(Math.random()*2|0);save.boards+=n;txt='+'+n+' skate'}
+ persist();const c=$('chest');c.innerHTML=`<span>🎁</span><div class="disp out">Parola completata!<br>${txt}</div>`;c.hidden=false;
+ [523,659,784,1047].forEach((f,i)=>tone(f,.18,'triangle',.12,0,AC?AC.currentTime+i*.12:0));clearTimeout(chestT);chestT=setTimeout(()=>c.hidden=true,3500)}
+function getLetter(it){const h=hunt();if(it.ch!==h.w[h.n])return;h.n++;persist();S.letT=4;S.sqv=4;
+ burst(it.m.position.x,it.m.position.y,0,[0xffe23a,0x22e8ff,0xffffff],14,.3,9,starGeo);tone(784,.15,'triangle',.12,500);
+ const w=$('word');w.innerHTML=wordHtml();w.hidden=false;if(w.animate)w.animate([{transform:'scale(.4)'},{transform:'scale(1.2)'},{transform:'scale(1)'}],350);
+ clearTimeout(window.wordT);window.wordT=setTimeout(()=>w.hidden=true,2200);if(h.n>=h.w.length)openChest()}
+function headStart(){if(state!=='run'||save.hs<1||S.turbo>0||S.t>5||tun)return;save.hs--;persist();S.jet=S.turbo=6;S.slide=0;jolt(.25,0);toast('HeadStart!');tone(200,.7,'sawtooth',.08,900)}
+
 /* ---------- battute ---------- */
 let sayT=0,lastQ='';
 function quip(){const c=CH[sel],all=[c.say,...(c.q||[])];let t;do t=all[Math.random()*all.length|0];while(all.length>1&&t===lastQ);lastQ=t;
@@ -1169,7 +1208,7 @@ function stumble(o){
 function update(dt){
  const c=CH[sel],sup=S.sup>0,fly=flying();
  const slow=sup&&sel===0?.5:1,boost=sup&&sel===3?1.3:sup&&sel===6?1.55:sup&&sel===5?1.35:1;
- S.t+=dt;const v=S.speed*slow*boost*(S.slowed>0?.68:1),dz=v*dt;
+ S.t+=dt;S.turbo=Math.max(0,(S.turbo||0)-dt);const v=S.speed*slow*boost*(S.slowed>0?.68:1)*(1+1.8*Math.min(1,S.turbo)),dz=v*dt;
  S.speed=Math.min(c.fast?34:31,S.speed+dt*.17);S.dist+=dz;
  const mult=(S.x2>0?2:1)*(sup?(sel===0||sel===1?2:sel===6?3:1):1)*save.mult;
  S.score+=dz*mult;if(!sup)S.energy=Math.min(100,S.energy+dt*4*charge());
@@ -1192,6 +1231,7 @@ function update(dt){
  S.sqv=S.sqv||0;S.sq=S.sq||0;S.sqv+=(-220*S.sq-14*S.sqv)*dt;S.sq+=S.sqv*dt;player.scale.set(1-S.sq*.6,1+S.sq,1-S.sq*.6);
  /* generazione */
  S.next+=dz;while(S.next>-85){const z=S.next;S.next-=spawnRow(z)}
+ spawnLetter(dt);
  /* tour: il cambio di zona avviene dentro un tunnel */
  if(tourOn&&!tun&&S.dist>S.tour){S.tour+=520;const next=(mapIdx+1+(Math.random()*6|0))%7,front=Math.min(S.next,-90);
   tun={m:makeTunnel(next),next,swapped:false};rare(Math.random()<.5?'e dove mi porti!!!':'spero sia il Brugay',.6);tun.m.position.z=front;S.next=front-TL-14;
@@ -1231,11 +1271,13 @@ function update(dt){
   if(it.kind==='coin')it.m.scale.setScalar(1+.16*Math.max(0,Math.sin(S.t*8+p.z*.5)));
   if(it.kind==='coin'&&pull&&p.z>-14){const k=Math.min(1,dt*12);p.x+=(player.position.x-p.x)*k;p.y+=(S.y+1-p.y)*k;p.z+=(0-p.z)*k*.5}
   const near=Math.abs(p.z)<.9&&Math.abs(p.x-player.position.x)<1&&(Math.abs(p.y-(S.y+1))<1.5);
+  if(near&&it.kind==='letter'){getLetter(it);scene.remove(it.m);items.splice(i,1);continue}
+  if(it.kind==='letter')it.m.rotation.y=Math.sin(S.t*3)*.5;
   if(near){const k=it.kind;burst(p.x,p.y,p.z+.2,[0xffffff,k==='coin'?0xffe23a:ICON[k][0]],k==='coin'?3:12,k==='coin'?.17:.3,k==='coin'?5:9,starGeo);if(k!=='coin'){S.sqv=5;jolt(.2,0)}
    if(k==='coin'){S.coins++;save.coins++;bump('coins');S.score+=10*mult;if(!sup)S.energy=Math.min(100,S.energy+1.5*charge());tone(988,.07,'square',.04);tone(1319,.1,'square',.035,0,AC?AC.currentTime+.05:0)}
    else{if(k==='board'){save.boards++;persist()}else S[k]=dur(k);toast(ICON[k][2]);tone(600,.3,'triangle',.12,700)}
    burst(p.x,p.y,p.z,[k==='coin'?0xfff27a:ICON[k][0]],k==='coin'?4:14,.1,6);scene.remove(it.m);items.splice(i,1)}
-  else if(p.z>9){scene.remove(it.m);items.splice(i,1)}}
+  else if(p.z>9){if(it.kind==='letter'){S.letT=3;toast('Lettera persa, ritorna!')}scene.remove(it.m);items.splice(i,1)}}
  /* scie */
  if(S.board>0&&Math.random()<.6)burst(player.position.x,S.y+.15,.9,[c.bc],1,.11,2);
  if(sup){if(sel===0&&Math.random()<.3)burst(player.position.x,S.y+2,-.6,[0xd9d9e6,0xffffff],2,.2,3);
@@ -1267,6 +1309,7 @@ function hud(){
  if(S.stumble>0)rows.push(`<div class="blink">Inseguito! ${Math.ceil(S.stumble)}s</div>`);
  if(S.shield)rows.push('<div>✚ Scudo Curativo attivo</div>');
  $('status').innerHTML=rows.join('');
+ $('hsBtn').hidden=!(save.hs>0&&S.t<=5&&!S.turbo&&!tun);$('hsBtn').textContent='🚀 HeadStart ×'+save.hs;
  const rd=rideOf(sel);$('boardIco').textContent=rd?rd.ico:sel===6?'👟':sel===0||sel===3?'🏍️':sel===7?'📱':'🛹';$('boardLbl').textContent=rd?(sel===4?'PIATTO':sel===2||sel===5||sel===7?'AUTO':'MOTO'):sel===6?'SCARPE':sel===0||sel===3?'MOTO':'TAVOLA';$('boardN').textContent=save.boards;$('boardBtn').disabled=!save.boards||S.cool>0||S.board>0;
  const u=$('super');u.style.setProperty('--p',S.energy);u.classList.toggle('ready',S.energy>=100);$('fx').className=S.sup>0?'f'+sel:S.jet>0||S.board>0?'rush':'';$('superLbl').textContent=S.energy>=100?'SUPER!':Math.floor(S.energy)+'%'}
 
@@ -1278,7 +1321,7 @@ function toMenu(){state='menu';$('say').hidden=true;['hud','over','pause'].forEa
 function start(){preview=null;audioInit();try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}reset();state='run';chaser.g.position.set(.3,0,2.3);chaser.g.scale.setScalar(.8);['menu','over','pause'].forEach(i=>$(i).hidden=true);$('hud').hidden=false;down=null;$('hint').hidden=false;clearTimeout(window.hintT);window.hintT=setTimeout(()=>$('hint').hidden=true,4500);
  if(matchMedia('(pointer:coarse)').matches&&!document.fullscreenElement){try{const p=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();p&&p.catch(()=>{})}catch(e){}}
  document.activeElement&&document.activeElement.blur();toast(map.n,2)}
-const pause=()=>{if(state==='run'){state='pause';$('pmis').innerHTML=save.mis.map(misText).join('<br>');$('pause').hidden=false}};
+const pause=()=>{if(state==='run'){state='pause';$('pmis').innerHTML=save.mis.map(misText).join('<br>')+wordCard();$('pause').hidden=false}};
 /* ---------- armadietto e negozio ---------- */
 /* prezzi dei personaggi, nello stesso ordine di CH: 0 = gratis */
 const PRICE=[150,150,200,250,300,350,500,400];
@@ -1299,7 +1342,7 @@ function drawData(){const au=(k,n)=>`<button data-au="${k}" aria-pressed="${!!sa
  if(shopMode==='set'){$('storeT').textContent='Impostazioni';
   $('list').innerHTML=`<h3>Audio</h3><div class="row">${au('m','Musica')}${au('e','Effetti')}${au('v','Voce')}</div><h3>Salvataggio</h3><textarea id="code" rows="4" placeholder="Incolla qui un codice da importare"></textarea><div class="row"><button data-s="out">Esporta</button><button data-s="in">Importa</button></div><p id="msg" role="status"></p>`;return}
  $('storeT').textContent='Missioni';
- $('list').innerHTML=`<h3>Obiettivi</h3>${save.mis.map(m=>`<div class="card">${misText(m)}<progress max="${m.n}" value="${m.p}"></progress></div>`).join('')}<h3>Top 5</h3>${save.top.map((t,i)=>`<div class="card">${i+1}. ${+t.s} · ${CH[t.c]?CH[t.c].n:''}</div>`).join('')||'<p>Fai una corsa per entrare in classifica.</p>'}`}
+ $('list').innerHTML=`<h3>Obiettivi</h3>${wordCard()}${save.mis.map(m=>`<div class="card">${misText(m)}<progress max="${m.n}" value="${m.p}"></progress></div>`).join('')}<h3>Top 5</h3>${save.top.map((t,i)=>`<div class="card">${i+1}. ${+t.s} · ${CH[t.c]?CH[t.c].n:''}</div>`).join('')||'<p>Fai una corsa per entrare in classifica.</p>'}`}
 function dataClick(b){const k=b.dataset.au;if(k){save.au[k]=save.au[k]?0:1;persist();return drawData()}
  const t=$('code'),msg=x=>$('msg').textContent=x;
  if(b.dataset.s==='out'){t.value=btoa(unescape(encodeURIComponent(JSON.stringify(save))));t.select();const ok=()=>msg('Codice copiato.'),no=()=>msg('Copia a mano il codice selezionato.');navigator.clipboard?navigator.clipboard.writeText(t.value).then(ok,no):no()}
@@ -1434,6 +1477,7 @@ function drawStore(){if(shopMode==='data'||shopMode==='set')return drawData();co
   else if(t===1)h+=CH.map((c,i)=>{if(!hasChar(i))return'';const a=SKINS[i].map((k,j)=>hasSkin(i,j)?'':paintCard(buy('skin',i,j,k.n,k.p),i)).filter(Boolean);return a.length?grid(c.n,a):''}).join('')||'<p>Hai tutti i vestiti dei tuoi personaggi.</p>';
   else if(t===2){h+=grid('Skin tavole',RIDE.map((r,i)=>!r||!hasChar(i)||save.own['r'+i]?'':paintCard(rideCard('buyride',i,1,r.n,'● '+r.p,{off:save.coins<r.p}),i)).filter(Boolean),'Nessuna skin da comprare per i tuoi personaggi.');
    if(hasChar(6))h+=grid('Scarpe di '+CH[6].n,KICKS.map((x,k)=>hasKick(k)?'':kickCard('buykick',k,'● '+KPRICE,{off:save.coins<KPRICE})).filter(Boolean));
+   h+=grid('HeadStart (ne hai '+save.hs+')',[[1,150],[3,400]].map(([n,p])=>card('hs',n,p,n+' HeadStart','● '+p,{ico:'🚀',off:save.coins<p})));
    h+=grid('Tavole di scorta (ne hai '+save.boards+')',[[1,100],[5,450],[12,1000]].map(([n,p])=>buy('board',n,p,n===1?'1 tavola':n+' tavole',p,{ico:'🛹'})))}
   else h+=grid('Potenziamenti',UP.map(([k,n,ico],i)=>{const l=lv(k),max=l>=UPCOST.length;return card('up',i,0,n+'<br>Livello '+(l+1)+' di 5',max?'Al massimo':'● '+UPCOST[l],{ico,off:max||save.coins<UPCOST[l]})}));
  }else{const r=rideOf(sel);
@@ -1457,6 +1501,7 @@ $('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(shopMod
   else if(a==='char'||a==='skin')return openPreview(i,j,a==='char');
  else{if(ask!==a+i+'-'+j){ask=a+i+'-'+j;return drawStore()}ask='';
   if(a==='up'){const k=UP[i][0],c=UPCOST[lv(k)];if(!c||save.coins<c)return;save.coins-=c;save.up[k]=lv(k)+1;tone(880,.25,'triangle',.1,600);persist();return drawStore()}
+  if(a==='hs'){if(save.coins<j)return;save.coins-=j;save.hs+=i;tone(880,.25,'triangle',.1,600);persist();return drawStore()}
   const p=a==='board'?j:a==='char'?PRICE[i]:SKINS[i][j].p;if(save.coins<p)return;save.coins-=p;
   if(a==='board')save.boards+=i;else if(a==='char')save.chars[i]=1;else save.own[i+'-'+j]=1;tone(880,.25,'triangle',.1,600)}
  persist();drawStore()};
@@ -1465,7 +1510,7 @@ $('play').onclick=$('again').onclick=start;$('back').onclick=$('quit').onclick=t
 $('resume').onclick=()=>{state='run';$('pause').hidden=true};$('pauseBtn').onclick=pause;
 $('tour').onclick=e=>{tourOn=!tourOn;e.target.textContent='World Tour: '+(tourOn?'sì':'no');e.target.setAttribute('aria-pressed',tourOn)};
 $('mute').onclick=e=>{muted=!muted;e.target.textContent='Audio: '+(muted?'no':'sì')};
-[['boardBtn',useBoard],['super',useSuper]].forEach(([id,f])=>{$(id).onpointerdown=e=>{e.preventDefault();f()};$(id).onclick=e=>{if(!e.detail)f()}});
+[['boardBtn',useBoard],['super',useSuper],['hsBtn',headStart]].forEach(([id,f])=>{$(id).onpointerdown=e=>{e.preventDefault();f()};$(id).onclick=e=>{if(!e.detail)f()}});
 $('game').addEventListener('contextmenu',e=>{if(e.target.tagName!=='TEXTAREA')e.preventDefault()});
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();
  if(state!=='run'){if(state==='pause'&&['p','escape',' '].includes(k)){e.preventDefault();$('resume').click()}return}
