@@ -567,6 +567,7 @@ function animate(h,t,mode,dt,gest){
  else if(mode==='jump'){P.y=.95;P.tx=-.15;P.l=[[1.15,0,-1.7],[.35,0,-1.2]];hand(0,-sh-.3,.66,-.15);hand(1,sh+.3,.56,.05);P.hx=.1}
  else if(mode==='slide'){P.y=.3;P.rx=1.18;P.hx=-.95;P.l=[[.22,0,-.1],[.55,0,-1.1]];hand(0,-sh-.3,.1,.14);hand(1,sh+.22,.34,-.25)}
  else if(mode==='ride'){P.y=.83+Math.sin(t*5)*.02;P.ry=-.85;P.hy=.8;P.tx=-.12;P.l=[[.35,-.28,-.6],[.35,.28,-.6]];hand(0,-sh-.38,.4+Math.sin(t*4)*.05,-.04);hand(1,sh+.38,.34-Math.sin(t*4)*.05,0)}
+ else if(mode==='drive'||mode==='duck'){P.y=.84;P.tx=mode==='duck'?-.55:-.06;P.hx=mode==='duck'?.4:0;P.l=[[1.45,-.12,-.7],[1.45,.12,-.7]];hand(0,-.17,.22,-.43);hand(1,.17,.22,-.43)}
  else if(mode==='moto'){P.y=.84;P.tx=-.62;P.hx=.52;P.l=[[1.3,-.3,-1.45],[1.3,.3,-1.45]];hand(0,-.27,.2,-.45);hand(1,.27,.2,-.45)}
  else if(mode==='jet'){P.y=.92+Math.sin(t*6)*.025;P.tx=-.28;P.hx=.24;P.ty=Math.sin(t*1.7)*.06;P.l=[[.12+Math.sin(t*5)*.1,-.07,-.55],[-.12-Math.sin(t*5)*.1,.07,-.85]];hand(0,-.43*(c.buff>1.2?1.12:1),.17,-.2);hand(1,.43*(c.buff>1.2?1.12:1),.17,-.2)}
  else if(mode==='fly'){P.y=.9;P.tx=-.45;P.hx=.35;P.l=[[-.15+s*.08,-.05,-.5],[-.45-s*.08,.05,-.7]];hand(0,-sh-.34,.3,.12);hand(1,sh+.12,.82,-.3)}
@@ -1320,12 +1321,12 @@ function alertGift(t){const b=$('mapB').parentNode;let m=$('giftMsg');if(!m){m=d
 const RIDE=[
  {n:'Cruiser FatBoy',p:400,ico:'🏍️',moto:1,d:[.34,0]},
  {n:'Naked grigio, bianco e rosso',p:400,ico:'🏍️',moto:1,d:[.34,0]},
- {n:'Elettrica cinese full optional',p:450,ico:'🚗',moto:1,d:[.34,0]},
+ {n:'Elettrica cinese full optional',p:450,ico:'🚗',moto:0,car:1,z:.3,d:[.34,-.16]},
  {n:'125 livrea racing',p:400,ico:'🏍️',moto:1,d:[.34,0]},
  {n:'Piatto di seffa',p:350,ico:'🍽️',moto:0,d:[.2,.25]},
- {n:'Minicar blu',p:400,ico:'🚙',moto:1,d:[.34,0]},
+ {n:'Minicar blu',p:400,ico:'🚙',moto:0,car:1,z:.2,d:[.34,-.16]},
   null,
-  {n:'SUV Audi bianco',p:450,ico:'🚙',moto:0,d:[.2,1.15]}];
+  {n:'SUV Audi bianco',p:450,ico:'🚙',moto:0,car:1,z:.25,d:[.2,-.2]}];
 /* colori delle scarpe di MaxSamma (personaggio 6); il primo è quello di serie */
 const KICKS=[['Dorate',0xffc61a],['Alate',0x2f8cff]];
 const KPRICE=120,boot=()=>KICKS[save.kick?1:0][1];
@@ -1340,7 +1341,9 @@ function makeRide(i){const g=new THREE.Group(),black=0x141418,dark=0x2a2c33,chro
   for(let k=0;k<4;k++)box(w,.035,(r-t)*1.4,.03,hub,0,0,0).rotation.x=k*Math.PI/4;cyl(w,.06,.06,.16,hub,0,0,0).rotation.z=Math.PI/2};
  if(i===7){ /* SUV bianco */
    const w=0xf4f6fa,glass=0x25304a;
-   box(g,1.35,.5,2.2,w,0,.22,0,1.05);box(g,1.18,.4,1.3,w,0,.67,.2,1.05);box(g,1.2,.25,1.05,glass,0,.68,.2);box(g,1.02,.27,1.32,glass,0,.68,.2);box(g,1.14,.07,1.24,w,0,.9,.2,1.05);
+   box(g,1.35,.5,2.2,w,0,.22,0,1.05);[-.63,.63].forEach(x=>{box(g,.09,.16,1.3,w,x,.54,.2,1.05);rod([x,.47,-.5],[x*.92,.9,-.3],.035,dark);box(g,.12,.34,.1,w,x,.63,.85,1.05)});
+   rod([-.58,.9,-.3],[.58,.9,-.3],.035,dark);box(g,1.35,.1,.12,w,0,.79,.85,1.05);box(g,.5,.4,.12,glass,0,.62,.56,1.07);
+   tor(g,.17,.03,black,0,.66,-.24).rotation.x=-.35;
    box(g,.66,.2,.04,glass,0,.25,-1.12);
    [-.48,.48].forEach(x=>{box(g,.28,.09,.04,glow(0xdff4ff),x,.36,-1.12);box(g,.3,.09,.04,glow(0xe3342f),x,.36,1.12)});
    [-.68,.68].forEach(x=>[-.72,.72].forEach(z=>{const o=new THREE.Group();o.position.set(x,.08,z);g.add(o);wheels.push(o);tor(o,.2,.08,black,0,0,0).rotation.y=Math.PI/2;[0,1,2].forEach(k=>box(o,.05,.3,.05,chrome,0,0,0).rotation.x=k*Math.PI/3)}));
@@ -1394,7 +1397,7 @@ function makeRide(i){const g=new THREE.Group(),black=0x141418,dark=0x2a2c33,chro
    box(g,.13,.09,.07,paint,q*(w/2+.1),.46,-h*.4,1.1)});
   box(g,w-.04,.24,l*.24,paint,0,.16,-h*.74,1.06);box(g,w-.04,.3,l*.14,paint,0,.19,h*.84,1.06);
   rod([-w/2+.14,.85,-h*.3],[w/2-.14,.85,-h*.3],.028,dark);
-  box(g,.46,.56,.12,ev?0xb98a5a:dark,0,.42,h*.58,1.07);
+  box(g,.46,.56,.12,ev?0xb98a5a:dark,0,.42,h*.58,1.07);tor(g,.16,.028,black,0,.55,ev?-.18:-.26).rotation.x=-.35;
   if(ev){ /* comfort: schermo, tetto solare, bibita, fari a barra */
    box(g,.42,.24,.03,dark,0,.46,-h*.5,1.1);box(g,.37,.19,.02,glow(0x22e8ff),0,.46,-h*.5+.02);
    box(g,w*.8,.03,.05,glow(0x22e8ff),0,.24,-h-.02);box(g,w*.7,.04,.42,0x14286b,0,.36,h*.8,1.05);
@@ -1509,7 +1512,7 @@ function play(dt){
   baseBoard.visible=false;if(rideBoard)rideBoard.visible=false;board=R?rideBoard:baseBoard;
  const riding=(surf_||moto||jet)&&!(S.jet>0),air=S.y>S.ground+.08;
  hero.jet.g.visible=S.jet>0;if(hero.pack)hero.pack.visible=!(S.jet>0);if(S.jet>0){hero.jet.fl.forEach(f=>f.scale.set(.85+Math.random()*.3,.75+Math.random()*.55,.85+Math.random()*.3));smoke(1,S.y+.35,.75)}
- const mode=S.jet>0?'jet':flying()?'fly':S.slide>0?'slide':moto?'moto':riding?'ride':air?'jump':'run';
+ const car=!!(R&&R.car)&&!(S.jet>0)&&!flying(),mode=car?(S.slide>0?'duck':'drive'):S.jet>0?'jet':flying()?'fly':S.slide>0?'slide':moto?'moto':riding?'ride':air?'jump':'run';
  animate(hero,S.t,mode,dt,sup&&sel===5?{id:5,p:0}:sup&&sel===6&&mode==='run'?{id:6,p:0}:null);
  animate(chaser.v,S.t+.3,'run',dt);chaser.d.position.y=Math.abs(Math.sin(S.t*15))*.12;chaser.d.userData.move(S.t,true);
  board.visible=riding||jet||moto;const[by,lift]=R?R.d:DECK[sel];
@@ -1518,7 +1521,7 @@ function play(dt){
  board.rotation.set(moto&&sup?.32:mode==='slide'?0:climb?.3:air?.18:0,0,0);
  if(moto&&sup)board.position.y+=.22;
  if(S.board>0&&S.board<3)board.visible=Math.sin(S.t*25)>0||moto&&sup;
- hero.root.position.set(0,board.visible&&mode!=='fly'?(mode==='slide'?by+.08:lift):0,moto&&mode!=='slide'?.18:0);
+ hero.root.position.set(0,car?lift:board.visible&&mode!=='fly'?(mode==='slide'?by+.08:lift):0,car?R.z:moto&&mode!=='slide'?.18:0);
  hero.root.rotation.x=moto&&sup?.32:0;
  if(sel===6&&S.board>0&&Math.random()<.8)burst(player.position.x,S.y+.1,.3,[boot(),0xfff6a0],1,.1,3);
  if((sel===0||sel===7)&&sup&&Math.random()<.2)smoke(1,S.y+1.9,-.4);
