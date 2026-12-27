@@ -392,15 +392,18 @@ function buildHero(c){
  const G=c.gym,bw=G?Math.min(b,1.4):b,prof=G?[[0,0],[.19,.01],[.185,.14],[.23,.29],[.34,.46],[.33,.57],[.18,.65],[0,.67]]:[[0,0],[.23,.01],[.235,.14],[.27,.34],[.31,.49],[.27,.6],[.12,.66],[0,.67]];
  const chest=add(torso,geo(c.gym?'torsoG':'torso',()=>new THREE.LatheGeometry(prof.map(a=>new THREE.Vector2(a[0],a[1])),28)),c.top,0,0,0,1.06);chest.scale.set(bw*1.02,1,.74*(.6+.4*bw));
  const depth=.74*(.6+.4*bw),zAt=y=>{let r=.23;for(let i=1;i<prof.length-1;i++){const[a0,a1]=[prof[i],prof[i+1]];if(y>=a0[1]&&y<=a1[1])r=a0[0]+(a1[0]-a0[0])*(y-a0[1])/(a1[1]-a0[1])}return r*depth};
+ const decal=(o,y,f)=>{const{width:w,height:h}=o.geometry.parameters,g=new THREE.PlaneGeometry(w,h,20,12),P=g.attributes.position;
+  for(let i=0;i<P.count;i++){const x=P.getX(i),yy=y+P.getY(i),rz=zAt(yy),rx=rz/depth*bw*1.02,z=rz*Math.sqrt(Math.max(.05,1-(x/rx)**2))+.016;P.setXYZ(i,f*x,yy,f*z)}
+  g.computeVertexNormals();o.geometry=g;o.position.set(0,0,0);o.rotation.set(0,0,0);return o};
  /* fascia aderente al busto (strisce, cintura) */
  const ring=(y,h,col)=>{const m=cyl(torso,1,1,h,col,0,y,0,0,28);m.scale.set(zAt(y)/depth*bw*1.02+.008,1,zAt(y)+.008);return m};
  /* pannello davanti/dietro che segue la curva del petto */
- const panel=(y0,y1,wd,col,f=-1)=>{for(let i=0;i<5;i++){const y=y0+(y1-y0)*(i+.5)/5;box(torso,wd,(y1-y0)/5+.004,.03,col,0,y,f*(zAt(y)+.002))}};
+ const panel=(y0,y1,wd,col,f=-1)=>decal(add(torso,new THREE.PlaneGeometry(wd,y1-y0),col),(y0+y1)/2,f);
  if(c.shirt){panel(.06,.6,.17*b,c.shirt);[-1,1].forEach(s=>{const l=box(torso,.055,.26,.03,0x2a2a33,s*.11*b,.46,-zAt(.46)-.022);l.rotation.z=-s*.28})}
  if(c.overall){ring(.1,.22,c.legs);panel(.16,.43,.3*b,c.legs);[-1,1].forEach(s=>{[-1,1].forEach(f=>box(torso,.06,.26,.03,c.legs,s*.12*b,.51,f*(zAt(.5)+.004)));ball(torso,.028,0xd9b34a,s*.12*b,.42,-zAt(.42)-.022)});panel(.16,.4,.1,c.legs,1)}
- if(c.star)sign(torso,'★',.17,.17,null,'#ffd21f',0,.52,-zAt(.52)-.015).rotation.y=Math.PI;
+ if(c.star)decal(sign(torso,'★',.17,.17,null,'#ffd21f',0,0,0),.52,-1);
  if(c.stripes){ring(.2,.05,0xffd21f);ring(.26,.025,0xdfe8e8);ring(.4,.05,0xffd21f);[-1,1].forEach(f=>{box(torso,.11,.035,.02,0xffffff,0,.52,f*(zAt(.52)+.008));box(torso,.035,.11,.02,0xffffff,0,.52,f*(zAt(.52)+.008))})}
- if(c.jersey){const ink=c.ink||'#1f3566';[1,-1].forEach(f=>{const a=sign(torso,'NIGUARDA',.4,.09,null,ink,0,.46,f*(zAt(.46)+.014)),n=sign(torso,'01',.3,.2,null,ink,0,.3,f*(zAt(.3)+.022));if(f<0)a.rotation.y=n.rotation.y=Math.PI});ring(.06,.07,c.trim||0x2c62c9)}
+ if(c.jersey){const ink=c.ink||'#1f3566';[1,-1].forEach(f=>{const a=sign(torso,'NIGUARDA',.4,.09,null,ink,0,.46,f*(zAt(.46)+.014)),n=sign(torso,'01',.3,.2,null,ink,0,.3,f*(zAt(.3)+.022));decal(a,.46,f);decal(n,.3,f)});ring(.06,.07,c.trim||0x2c62c9)}
  if(c.hoodie){const hd=ball(torso,.2,c.top,0,.56,.17,1.08);hd.scale.set(1.25,.85,.75);[-1,1].forEach(s=>cyl(torso,.012,.012,.2,0xffffff,s*.06,.45,-zAt(.45)-.018));ring(.05,.09,0x2d2d36)}
  if(c.legs&&!c.hoodie&&!c.jersey&&!c.overall)ring(.03,.06,0x1b1430);
  cyl(torso,.1*b,.115*b,.14,c.skin,0,.69,0,1.07);
@@ -409,20 +412,20 @@ function buildHero(c){
  if(c.army){ring(.1,.075,0x2a2118);box(torso,.085,.065,.03,0xc5a24a,0,.1,-zAt(.1)-.015);[-1,1].forEach(q=>{box(torso,.13*b,.11,.03,0x4a5530,q*.13*b,.42,-zAt(.42)-.008);box(torso,.13*b,.025,.035,0x2f3720,q*.13*b,.47,-zAt(.47)-.01)});panel(.14,.56,.014,0x2f3720)}
  if(c.robe){panel(.05,.62,.03,gold);[-1,1].forEach(q=>panel(.34,.62,.012,gold));const hd=ball(torso,.17,c.top,0,.52,.18,1.08);hd.scale.set(1.25,1.05,.7);const v=tor(torso,.125,.014,gold,0,.63,-.035);v.rotation.x=1.25}
  if(c.kit){const n=tor(torso,.122*b,.022,c.trim,0,.652,0);n.rotation.x=Math.PI/2;ring(.045,.045,c.trim);
-  [1,-1].forEach(f=>{const a=sign(torso,c.kit,.42,.13,null,'#ffffff',0,.43,f*(zAt(.43)+.02)),m=sign(torso,'10',.32,.2,null,'#ffffff',0,.27,f*(zAt(.27)+.026));if(f<0)a.rotation.y=m.rotation.y=Math.PI})}
+  [1,-1].forEach(f=>{const a=sign(torso,c.kit,.42,.13,null,'#ffffff',0,.43,f*(zAt(.43)+.02)),m=sign(torso,'10',.32,.2,null,'#ffffff',0,.27,f*(zAt(.27)+.026));decal(a,.43,f);decal(m,.27,f)})}
 
  if(c.chain){const n=tor(torso,.13,.011,0xffd21f,0,.62,-.03);n.rotation.x=1.25}
  /* muscoli: trapezi e pettorali */
  if(G){[-1,1].forEach(q=>{const t=ball(torso,.11,c.top,q*.13*bw,.6,.02,1.06);t.scale.set(1.5,.7,.9);t.rotation.z=-q*.45;
-   if(!c.shirt&&!c.overall)ball(torso,.12,c.top,q*.11*bw,.47,-zAt(.47)+.05).scale.set(1.15,.75,.6)})}
+   if(!c.shirt&&!c.overall&&!c.kit&&!c.jersey&&!c.tee)ball(torso,.12,c.top,q*.11*bw,.47,-zAt(.47)+.05).scale.set(1.15,.75,.6)})}
  /* braccia */
  const arms=[-1,1].map(s=>{const u=new THREE.Group();u.position.set(s*(sh+.025),.52,0);torso.add(u);
   const bare=c.arms==='bare';seg(u,.1*b,.078*b,UA,bare?c.skin:c.top);
   if(!G){const sc=c.tank||(bare&&c.overall)?c.skin:c.top;ball(u,.118*b,sc,-s*.012,-.012,0,1.05).scale.set(1.05,.95,.95)}
-  if(G){const mc=bare?c.skin:c.top;ball(u,.12*b,mc,s*.012,-.015,0,1.05);ball(u,.104*b,mc,0,-.17,-.012,1.06).scale.set(1,1.35,1.05)}
+  if(G){const mc=bare&&(c.overall||c.jersey||c.tank)?c.skin:c.top;ball(u,.12*b,mc,s*.012,-.015,0,1.05);ball(u,.104*b,mc,0,-.17,-.012,1.06).scale.set(1,1.35,1.05)}
   if(c.tank)ball(u,.118*b,c.skin,0,-.02,0,1.06);
-  if(c.tee){ball(u,.12*b,c.top,0,.012,0);cyl(u,.118*b,.105*b,.19,c.top,0,-.08,0,1.07)}
-  else if(bare&&!c.overall&&!c.jersey&&!c.tank){cyl(u,.118*b,.105*b,.2,c.top,0,-.08,0,1.07);ball(u,.117*b,c.top,0,.015,0)}
+  if(c.tee){ball(u,(G?.138:.12)*b,c.top,0,.008,0);cyl(u,(G?.136:.118)*b,(G?.12:.105)*b,.19,c.top,0,-.08,0,1.07)}
+  else if(bare&&!c.overall&&!c.jersey&&!c.tank){cyl(u,(G?.136:.118)*b,(G?.12:.105)*b,.2,c.top,0,-.08,0,1.07);ball(u,(G?.137:.117)*b,c.top,0,.015,0)}
   const e=new THREE.Group();e.position.y=-UA;u.add(e);seg(e,.078*b,.06*b,FA-.06,bare?c.skin:c.top);
   if(!bare)cyl(e,.075*b,.075*b,.06,c.stripes?0xffd21f:c.hoodie?0x2d2d36:c.top,0,-FA+.09,0);
   if(c.band2&&s>0)cyl(e,.074,.072,.09,0xffffff,0,-FA+.1,0);
