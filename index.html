@@ -70,7 +70,7 @@
 .next{margin-top:6px;text-align:center;line-height:1.5}
 </style></head><body>
 <title>Niguarda Run</title>
-<meta name="claude:search" content="Gioco endless runner 3D a tre corsie in italiano. Si sceglie uno dei otto personaggi cartoon, si schivano tram e barriere, si attivano tavole e super abilità. Si gioca con swipe o tastiera, in stile graffiti milanese.">
+<meta name="claude:search" content="Gioco endless runner 3D a tre corsie in italiano. Si sceglie uno dei dieci personaggi cartoon, si schivano tram e barriere, si attivano tavole e super abilità. Si gioca con swipe o tastiera, in stile graffiti milanese.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -148,6 +148,7 @@ h1{margin:0;font-size:clamp(38px,11vw,72px);color:var(--sun);transform:rotate(-3
 #hud .top,#hud .bottom{position:relative;z-index:1}
 #fx.f0{background:rgba(43,255,119,.12);box-shadow:inset 0 0 90px 30px #0b3d24;animation:fxp .8s infinite alternate;backdrop-filter:saturate(.45)}
 #fx.f4{background:repeating-linear-gradient(rgba(0,0,0,.22) 0 2px,transparent 2px 5px);box-shadow:inset 8px 0 18px #ff2bd0,inset -8px 0 18px #22e8ff;animation:fxg .25s steps(2) infinite}
+#fx.f9{backdrop-filter:hue-rotate(35deg) saturate(1.4);box-shadow:inset 0 0 90px 32px rgba(56,224,138,.5);animation:fxh 1.6s ease-in-out infinite alternate}
 #fx.f7{backdrop-filter:hue-rotate(110deg) saturate(1.8);box-shadow:inset 0 0 90px 40px rgba(160,60,255,.55);animation:fxh 1.6s ease-in-out infinite alternate}
 @keyframes fxh{to{backdrop-filter:hue-rotate(260deg) saturate(2.2) blur(1.2px)}}
 #fx.f8{box-shadow:inset 0 0 90px 34px rgba(242,201,76,.6);animation:fxp .5s infinite alternate}
@@ -178,8 +179,8 @@ h1{margin:0;font-size:clamp(38px,11vw,72px);color:var(--sun);transform:rotate(-3
 #first{display:flex;flex-direction:column;align-items:center;touch-action:none}
 #first h2{margin:0;text-align:center;font-size:24px}
 #fcard{margin-top:auto;width:100%;max-width:560px;background:rgba(27,20,48,.92);border:3px solid var(--paper);border-radius:18px;padding:8px;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;font-size:13px}
-#cast{display:flex;gap:6px;overflow-x:auto;touch-action:pan-x;padding-bottom:4px}
-#cast button{flex:0 0 60px;padding:2px;font-size:11px}
+#cast{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding-bottom:4px}
+#cast button{min-width:0;padding:2px;font-size:11px}
 #cast img{width:100%;display:block}
 #cast button[aria-pressed=true],#fskins button[aria-pressed=true]{background:var(--mint)}
 #fskins button{font-size:12px;padding:5px 8px}
@@ -287,7 +288,9 @@ const CH=[
 {q:["Daje Roma!"],ht:1.04,jaw:.08,n:'Enzo12',gym:1,skin:0xc98d6c,hair:0x3a2618,style:'crop',top:0x151518,shirt:null,legs:0x1c1c22,shoe:0xf4f4f4,arms:'long',hoop:1,prop:'torch',buff:1.32,
  board:'Tablet XXL',bc:0xc06bff,sup:'Visione Distorta',dur:8,say:'Raga, vedo tutto storto... meglio così',desc:'Fuma e ha le allucinazioni: gran parte degli ostacoli si scioglie. Il tempo scorre normale.',map:7},
 {q:["Fasssscisti!","Azz, beddu Tony!"],ht:1.03,jaw:.2,n:'Gue',skin:0xe3b190,hair:0x2e1f17,style:'quiff',top:0x17181f,shirt:null,legs:0x33415c,shoe:0xf4f4f4,arms:'bare',tee:1,print:'GUE',prop:'book',buff:.98,
- board:'Bicicletta',bc:0xf2c94c,sup:"Oltreuomo: Volontà di Potenza",dur:8,say:'Cosa dice Nietzsche?',desc:'Diventa un gigante: travolge tutto e trasforma gli ostacoli in monete. Punti x2.',map:8}
+ board:'Bicicletta',bc:0xf2c94c,sup:"Oltreuomo: Volontà di Potenza",dur:8,say:'Cosa dice Nietzsche?',desc:'Diventa un gigante: travolge tutto e trasforma gli ostacoli in monete. Punti x2.',map:8},
+{q:["Dov'è il mio monopattino?","Niguarda nel cuore!","Scendo un attimo, eh"],ht:1.02,jaw:.14,n:'Gitano',skin:0xdca884,hair:0x35251b,style:'fringe',beard:2,top:0x17171c,shirt:null,legs:0x1c1c22,shoe:0xf4f4f4,arms:'long',hoodie:1,prop:'torch',buff:1.1,
+ board:'Monopattino a noleggio',bc:0x38e08a,sup:'Fumata Turbo',dur:7,say:'Accendo e decollo, fra',desc:'Si accende una canna sul monopattino a propulsori: tempo rallentato del 25%, alcuni ostacoli si sciolgono, punti x1,5.',map:9}
 ];
 const MAPS=[
 {n:'Metro Tech-Gym',sky:0x2a3566,ground:0x4a4f66,side:0x39406b,acc:0x2bff77,train:0x3d4a78,sign:'ERROR 404',low:'barbell',deco:'tech',root:110,bpm:118},
@@ -298,7 +301,8 @@ const MAPS=[
 {n:'Tokyo Drift · Scuola Guida',sky:0x14123a,ground:0x34364a,side:0x20204a,acc:0xff5fb0,train:0xeef4ff,sign:'SCUOLA GUIDA',low:'cones',deco:'tokyo',root:146,bpm:136},
 {n:'Niguarda Attraverso i Secoli',sky:0x7ec8ff,ground:0x8b6f58,side:0xc4785a,acc:0x38e08a,train:0xff7a18,sign:'NIGUARDA',low:'hurdle',deco:'milan',root:116,bpm:132},
 {n:'Baia Domizia',sky:0x8fd6ff,ground:0xe8cf95,side:0xf0dca8,acc:0x00a6c8,train:0x1f8fd0,sign:'BAIA DOMIZIA',low:'hurdle',deco:'sea',root:110,bpm:112},
-{n:'Precotto · Viale Monza',sky:0xa9d4f5,ground:0x646b79,side:0xd9c7a8,acc:0xe3342f,train:0xd8232a,sign:'PRECOTTO',low:'hurdle',deco:'precotto',root:120,bpm:124}
+{n:'Precotto · Viale Monza',sky:0xa9d4f5,ground:0x646b79,side:0xd9c7a8,acc:0xe3342f,train:0xd8232a,sign:'PRECOTTO',low:'hurdle',deco:'precotto',root:120,bpm:124},
+{n:'Niguarda al Tramonto',sky:0xf08a6c,ground:0x5f5a66,side:0x8a6a78,acc:0xffd21f,train:0x1650a8,sign:'PARCO NORD',low:'hurdle',deco:'milan',alt:1,root:104,bpm:126}
 ];
 
 /* ---------- guardaroba: [base, palette, outfit] ---------- */
@@ -312,7 +316,8 @@ const look=(n,p,o={})=>({n,p,o});
  {skin:0xe2ad8a,hair:0x36231a,jaw:.22,fw:.94,fl:1.06,ear:1.12,nw:1,nl:1.12,lid:0,br:[.165,.194,.172,.025],mouth:'soft'},
  {skin:0xd29d7a,hair:0x2b1d15,jaw:.2,fw:.93,fl:1.03,ear:1.35,nw:.95,nl:1.05,lid:.008,br:[.152,.18,.165,.023],mouth:'smirk'},
  {skin:0xc98d6c,hair:0x3a2618,jaw:.08,fw:.98,fl:1.05,ear:1.15,nw:1,nl:1.12,lid:.022,br:[.15,.172,.165,.028],mouth:'full',stubble:.14},
- {skin:0xe3b190,hair:0x2e1f17,jaw:.2,fw:.95,fl:1.07,ear:1.3,nw:1,nl:1.1,lid:.006,br:[.16,.186,.172,.032],mouth:'smirk'}
+ {skin:0xe3b190,hair:0x2e1f17,jaw:.2,fw:.95,fl:1.07,ear:1.3,nw:1,nl:1.1,lid:.006,br:[.16,.186,.172,.032],mouth:'smirk'},
+ {skin:0xdca884,hair:0x35251b,jaw:.14,fw:1.02,fl:1.04,ear:1.1,nw:1.08,nl:1.08,lid:.014,br:[.152,.17,.16,.032],mouth:'full',beard:2,bcol:0x3a281c,stubble:.18}
 ].forEach((f,i)=>Object.assign(CH[i],f));
 CH[4].zaino=1;
 const SKINS=[
@@ -324,7 +329,8 @@ const SKINS=[
  [look('Giacca blu',0),look('Sakura',80,{top:0xe8739f,legs:0x2a2a38,shoe:0xf4f4f4}),look('Samurai',200,{top:0x8c1d22,legs:0x23253a,shoe:0x4a3020,arms:'long',samurai:1,prop:'katana'})],
  [look('Niguarda 01',0),look('Inter',80,{kit:'INTER',jersey:0,tee:1,legs:0x101014,shoe:0x1f5fd0,trim:0x101014}),look('Sprint + occhiali',200,{top:0x0d9b8a,legs:0x101018,shoe:0xff5fb0,ink:'#ffffff',trim:0xffd21f,visor:1,sweat:0xf4f4f4})],
  [look('Compression nera',0),look('Roma',80,{kit:'ROMA',arms:'bare',tee:1,shorts:1,legs:0xf4f4f4,shoe:0x1c1c22,trim:0xf2a900}),look('Palestra',200,{top:0x6b6f78,legs:0x17171c,shoe:0xc9352c,arms:'bare',shorts:1,tank:1,sweat:0,prop:'dumbbell',buff:1.6})],
- [look('T-shirt nera',0),look('Juventus',80,{kit:'JUVE',print:0,shorts:1,legs:0xf4f4f4,shoe:0x1c1c22,trim:0xf2c94c,prop:'ball'}),look('Senatore',200,{top:0x1a2444,legs:0x1a2444,shoe:0x141418,arms:'long',tee:0,print:0,shirt:0xf4f4f4,senator:1,prop:'case'})]
+ [look('T-shirt nera',0),look('Juventus',80,{kit:'JUVE',print:0,shorts:1,legs:0xf4f4f4,shoe:0x1c1c22,trim:0xf2c94c,prop:'ball'}),look('Senatore',200,{top:0x1a2444,legs:0x1a2444,shoe:0x141418,arms:'long',tee:0,print:0,shirt:0xf4f4f4,senator:1,prop:'case'})],
+ [look('Felpa nera',0),look('Inter',80,{kit:'INTER',top:0x1650a8,hoodie:0,arms:'bare',tee:1,shoe:0x1c1c22,trim:0x101014}),look('Cuoco',200,{chef:1,hoodie:0,top:0xf6f6f2,legs:0x3a3d46,shoe:0x17171c})]
 ];
 
 /* ---------- salvataggio ---------- */
@@ -546,6 +552,7 @@ function buildHero(c){
   curls(skull,240,.062,HR*1.22,(x,y,z)=>z<-.3&&y>.62&&y<.9&&x<.55,c.hair)}
  else{shell(skull,'base',HR*1.025,hairline,c.hair,1.035);
   const lock=(x,y,z,sx,sy,sz,rz=0,rx=0)=>{const m=ball(skull,.13,c.hair,x,y,z,1.09);m.scale.set(sx,sy,sz);m.rotation.set(rx,0,rz)};
+  if(c.style==='fringe'){lock(0,.34,.02,2.3,.82,2.05);[-1,1].forEach(q=>{lock(q*.27,.19,.02,.7,1.2,1.3,q*.3);[0,1,2].forEach(i=>lock(q*(.06+i*.085),.32-i*.04,-.25+i*.025,.55,.5+i*.14,.6,q*(.55+i*.12),-.45))})}
   if(c.style==='crop'){lock(0,.34,-.05,2,.62,1.85);[-2,-1,0,1,2].forEach(i=>lock(i*.075,.315-Math.abs(i)*.012,-.235,.48,.42,.62,-i*.18,-.35))}
   if(c.style==='wavy'){lock(0,.34,.03,2.3,.9,2.1);[-2,-1,0,1,2].forEach(i=>lock(i*.1+.02,.31-Math.abs(i)*.02,-.24,.62,.55,.9,-.55,-.45));[-1,1].forEach(s=>{lock(s*.3,.17,-.06,.7,1.3,1.1,s*.35);lock(s*.24,.05,.22,.95,1.5,1,s*.2)});lock(0,.12,.28,1.9,1.5,.95)}
   if(c.style==='messy'){lock(0,.33,.03,2.25,.85,2.05);[-1,1].forEach(q=>lock(q*.27,.2,.04,.75,1.15,1.35,q*.3));
@@ -556,6 +563,8 @@ function buildHero(c){
   [0,1].forEach(i=>{const t=box(head,.085,.022,.42,0xffffff,.05+i*.09,.14-i*.07,.55,1.12);t.rotation.set(.3+i*.25,.15+i*.2,0);t.userData.tail=i});ball(head,.06,0xffffff,0,.165,.4,1.12)}
  if(c.hoop){tor(skull,.04,.009,0xffd21f,-HR-.035,-.11,.02).rotation.y=Math.PI/2}
  /* accessori */
+ if(c.chef){const w=0xfafaf6;cyl(skull,HR*.74,HR*.68,.2,w,0,.46,.03,1.06,20);[[0,0],[-.17,0],[.17,0],[0,-.15],[0,.15]].forEach(([x,z])=>ball(skull,.17,w,x,.6,z+.03,1.05));
+  [-1,1].forEach(q=>[.2,.32,.44].forEach(y=>ball(torso,.024,0x1b1430,q*.07,y,-zAt(y)-.012)));box(torso,.2,.07,.05,0xc62b23,0,.57,-zAt(.57)-.012,1.1)}
  if(c.tang)arms.forEach(a=>cyl(a.e,.08*b,.082*b,.055,0xf4ecd8,0,-FA+.09,0,1.07));
  if(c.sweat){shell(skull,'sweat',HR*1.085,(x,y,z)=>y>.4&&y<.56,c.sweat,1.012)}
  if(c.visor){const g=geo('visor',()=>new THREE.CylinderGeometry(HR+.05,HR+.05,.115,32,1,true,Math.PI-1.15,2.3));add(skull,g,mats.visor||(mats.visor=new THREE.MeshBasicMaterial({color:0x8a5cff,transparent:true,opacity:.72,side:THREE.DoubleSide})),0,.035,0);
@@ -643,6 +652,7 @@ function animate(h,t,mode,dt,gest){
  else if(mode==='ride'){P.y=.83+Math.sin(t*5)*.02;P.ry=-.85;P.hy=.8;P.tx=-.12;P.l=[[.35,-.28,-.6],[.35,.28,-.6]];hand(0,-sh-.38,.4+Math.sin(t*4)*.05,-.04);hand(1,sh+.38,.34-Math.sin(t*4)*.05,0)}
  else if(mode==='drive'||mode==='duck'){P.y=.84;P.tx=mode==='duck'?-.55:-.06;P.hx=mode==='duck'?.4:0;P.l=[[1.45,-.12,-.7],[1.45,.12,-.7]];hand(0,-.17,.22,-.43);hand(1,.17,.22,-.43)}
  else if(mode==='moto'){P.y=.84;P.tx=-.62;P.hx=.52;P.l=[[1.3,-.3,-1.45],[1.3,.3,-1.45]];hand(0,-.27,.2,-.45);hand(1,.27,.2,-.45)}
+ else if(mode==='scoot'){P.y=.9+Math.sin(t*9)*.008;P.tx=-.14;P.hx=.12;P.l=[[.22,-.04,-.1],[-.22,.04,-.12]];hand(0,-.27,.24,-.5);hand(1,.27,.24,-.5)}
  else if(mode==='bike'){P.y=.84;P.tx=-.5;P.hx=.42;[0,1].forEach(i=>{const a=t*11+i*Math.PI;P.l[i]=[1+Math.sin(a)*.42,i?.1:-.1,-1.25+Math.cos(a)*.45]});hand(0,-.27,.2,-.45);hand(1,.27,.2,-.45)}
  else if(mode==='jet'){P.y=.92+Math.sin(t*6)*.025;P.tx=-.28;P.hx=.24;P.ty=Math.sin(t*1.7)*.06;P.l=[[.12+Math.sin(t*5)*.1,-.07,-.55],[-.12-Math.sin(t*5)*.1,.07,-.85]];hand(0,-.43*(c.buff>1.2?1.12:1),.17,-.2);hand(1,.43*(c.buff>1.2?1.12:1),.17,-.2)}
  else if(mode==='fly'){P.y=.9;P.tx=-.45;P.hx=.35;P.l=[[-.15+s*.08,-.05,-.5],[-.45-s*.08,.05,-.7]];hand(0,-sh-.34,.3,.12);hand(1,sh+.12,.82,-.3)}
@@ -777,6 +787,15 @@ function sneaker(f,v,q){const main=v?0xf7f7f7:0xffc61a,acc=v?0x2f8cff:0x17171c,l
   if(!v)[-1,1].forEach(x=>{box(f,.012,.035,.13,0xffffff,x*.142,.04,-.09).rotation.x=.5;box(f,.012,.035,.1,0xffffff,x*.144,.005,.0).rotation.x=-.4});
   else (q?[q]:[-1,1]).forEach(x=>[0,1,2].forEach(k=>{const w=ball(f,.09,k?0xffffff:0xd4ecff,x*(.17+k*.035),.07+k*.065,.11+k*.045,1.12);w.scale.set(.25,.42,1.75-k*.3);w.rotation.x=-.55-k*.18;w.rotation.y=x*.3}))}
 function makeShoes(g,v){[-1,1].forEach(q=>{const f=new THREE.Group();f.position.set(q*.27,.11,.08);f.scale.setScalar(1.45);g.add(f);sneaker(f,v,q)})}
+function scooter(g,c,turbo){const dark=0x22232a,steel=0xc8ced8;
+ const ws=[-.66,.66].map(z=>{const w=new THREE.Group();w.position.set(0,-.1,z);g.add(w);tor(w,.14,.05,dark,0,0,0).rotation.y=Math.PI/2;box(w,.05,.24,.035,steel,0,0,0);return w});
+ box(g,.34,.08,1.05,dark,0,-.07,.04,1.1);box(g,.36,.03,.8,c,0,-.02,.08);
+ const stem=cyl(g,.04,.045,1.24,steel,0,.52,-.6,1.2,10);stem.rotation.x=.07;
+ cyl(g,.03,.03,.62,dark,0,1.13,-.56,1.2,8).rotation.z=Math.PI/2;box(g,.14,.09,.07,c,0,1.14,-.56,1.15);ball(g,.05,glow(0xfff6d0),0,.98,-.62,1.2);
+ const jets=new THREE.Group();g.add(jets);const fl=[-.27,.27].map(x=>{cyl(jets,.11,.09,.46,0xc62b23,x,.02,.48,1.1,14).rotation.x=Math.PI/2;
+  const f=cyl(jets,0,.09,.5,glow(0xff9a2a),x,.02,.97);f.rotation.x=Math.PI/2;return f});
+ jets.visible=turbo;g.userData.jets=jets;
+ g.userData.tick=t=>{ws.forEach(w=>w.rotation.x=-t*16);fl.forEach((f,i)=>f.scale.y=.8+Math.abs(Math.sin(t*23+i))*.5)}}
 function bikeBoard(g,c){const black=0x17171c,steel=0xc8ced8,paint=0x1f5fd0;
  const rod=(a,b,r,col)=>{const A=V(...a),d=V(...b).sub(A),m=cyl(g,r,r,+d.length().toFixed(3),col,0,0,0,1.18,8);m.position.copy(A).addScaledVector(d,.5);m.quaternion.setFromUnitVectors(V(0,1,0),d.normalize())};
  const ws=[-.7,.7].map(z=>{const w=new THREE.Group();w.position.set(0,.02,z);g.add(w);tor(w,.31,.04,black,0,0,0).rotation.y=Math.PI/2;tor(w,.27,.012,steel,0,0,0).rotation.y=Math.PI/2;
@@ -835,6 +854,7 @@ function makeBoard(i){const g=new THREE.Group(),c=CH[i].bc;
  else if(i===4)glitchBoard(g,c);
  else if(i===5)animeBoard(g,c);
  else if(i===8)bikeBoard(g,c);
+ else if(i===9)scooter(g,c,false);
  else{makeShoes(g,save.kick?1:0);cyl(g,.7,.8,.14,0x1b1430,0,-.14,0,1.05,24);tor(g,.72,.025,glow(c),0,-.07,0).rotation.x=Math.PI/2}
  return g}
 
@@ -927,6 +947,7 @@ const obox=(p,w,h,d,c,x,y,z)=>{const m=box(p,w,h,d,c,x,y,z);box(m,w+.07,h+.07,d+
 
 /* ---------- scenario ai lati ---------- */
 function buildDeco(side,v){const g=new THREE.Group(),a=map.deco,h=[3.2,5.4,4,6.4][v],X=side*11.3,F=X-side*1.53;
+ if(map.alt&&v%2===0)[-1.4,1.2].forEach(z=>{const k=new THREE.Group();scooter(k,0x38e08a,false);k.position.set(side*6.3,.29,z);k.rotation.y=side*.7;g.add(k)});
  if(a!=='sea'){box(g,1,1.6,7.8,wallMat(a,v),side*5.6,.8,0);obox(g,1.14,.16,7.8,map.acc,side*5.6,1.69,0)}
  const lamp=(col,post=0x3a3f52)=>{cyl(g,.05,.07,3.4,post,side*4.7,1.7,2.6,1.25,8);box(g,.5,.08,.12,post,side*4.5,3.4,2.6,1.15);ball(g,.14,glow(col),side*4.28,3.3,2.6)};
  const windows=(col,rows,x=F,z0=-2,y0=1.2)=>{for(let i=0;i<rows*3;i++)box(g,.08,.75,.85,col,x,y0+(i/3|0)*1.35,z0+i%3*2)};
@@ -1165,7 +1186,7 @@ const kicksOf=i=>i===6?{kicks:save.kick?1:0}:{};
 const lookOf=i=>Object.assign({},CH[i],SKINS[i][preview===null?skinOf(i):preview].o,kicksOf(i));
 let sel=0,tourOn=false,state='menu',S,hero,board,baseBoard,rideBoard,chaser,shield;
 /* [altezza del mezzo, quanto si alza chi ci sta sopra] */
-const DECK=[[.34,0],[.2,.25],[.42,.6],[.34,0],[.2,.25],[.32,.36],[.03,0],[.2,.25],[.34,0]];
+const DECK=[[.34,0],[.2,.25],[.42,.6],[.34,0],[.2,.25],[.32,.36],[.03,0],[.2,.25],[.34,0],[.29,.28]];
 const player=new THREE.Group();scene.add(player);
 const bubble=add(player,geo('bub',()=>new THREE.SphereGeometry(1.45,20,14)),new THREE.MeshBasicMaterial({color:0x38e08a,transparent:true,opacity:.22,depthWrite:false}),0,1.2,0);bubble.visible=false;
 const blob=add(player,geo('blob',()=>new THREE.CircleGeometry(.48,24)),new THREE.MeshBasicMaterial({color:0x0b0818,transparent:true,opacity:.3,depthWrite:false}),0,.015,0);blob.rotation.x=-Math.PI/2;
@@ -1342,8 +1363,9 @@ function jump(){if(state!=='run'||S.cine>0||S.jet>0)return;if(S.y>S.ground+.05){
 function slide(){if(state!=='run'||S.cine>0||S.jet>0)return;S.slide=.75;if(S.y>S.ground)S.vy=-22;tone(400,.2,'sawtooth',.04,-300);bump('slide')}
 function useBoard(){if(state!=='run'||S.cine>0||S.board>0||S.cool>0)return;if(save.boards<1){toast('Niente tavole! Cerca lo Zaino');return}
  save.boards--;persist();S.board=30;toast((rideOf(sel)||{n:CH[sel].board}).n+'!');tone(440,.3,'sawtooth',.07,500)}
+const smoker=i=>i===0||i===7||i===9;
 const flying=()=>S.jet>0||(sel===2&&S.sup>0);
-function useSuper(){if(state!=='run'||S.energy<100||S.sup>0)return;const c=CH[sel];S.sup=c.dur;S.energy=0;S.cineD=S.cine=sel===0||sel===7?2.6:1.3;S.slide=0;hero.lit=false;toast(c.sup,2);quip();bump('super');if(sel===0||sel===7){tone(2400,.05,'square',.05);tone(1800,.04,'square',.04,0,AC?AC.currentTime+.5:0);tone(160,1,'sawtooth',.03,60,AC?AC.currentTime+.6:0)}
+function useSuper(){if(state!=='run'||S.energy<100||S.sup>0)return;const c=CH[sel];S.sup=c.dur;S.energy=0;S.cineD=S.cine=smoker(sel)?2.6:1.3;S.slide=0;hero.lit=false;toast(c.sup,2);quip();bump('super');if(smoker(sel)){tone(2400,.05,'square',.05);tone(1800,.04,'square',.04,0,AC?AC.currentTime+.5:0);tone(160,1,'sawtooth',.03,60,AC?AC.currentTime+.6:0)}
  if(sel===3)S.shield=true;[523,659,784,1046].forEach((f,i)=>tone(f,.18,'square',.07,0,AC?AC.currentTime+i*.08:0));
  if(sel===4)tone(70,1.2,'sawtooth',.2,-35);burst(player.position.x,S.y+1.2,0,[c.bc,0xffffff],30,.2,12)}
 function smash(o,coins){const p=o.m.position;burst(p.x,1.2,p.z+o.len/2,[map.acc,map.train,0xffffff],14,.22,12);scene.remove(o.m);obs.splice(obs.indexOf(o),1);if(coins)makeItem('coin',o.lane,Math.min(p.z,-2),.8)}
@@ -1386,10 +1408,10 @@ function stumble(o){
 /* ---------- aggiornamento ---------- */
 function update(dt){
  const c=CH[sel],sup=S.sup>0,fly=flying();
- const slow=sup&&sel===0?.5:1,boost=sup&&sel===3?1.3:sup&&sel===6?1.55:sup&&sel===5?1.35:1;
+ const slow=sup&&sel===0?.5:sup&&sel===9?.75:1,boost=sup&&sel===3?1.3:sup&&sel===6?1.55:sup&&sel===5?1.35:1;
  S.t+=dt;S.turbo=Math.max(0,(S.turbo||0)-dt);const v=S.speed*slow*boost*(S.slowed>0?.68:1)*(1+1.8*Math.min(1,S.turbo)),dz=v*dt;
  S.speed=Math.min(c.fast?34:31,S.speed+dt*.17);S.dist+=dz;
- const mult=(S.x2>0?2:1)*(sup?(sel===0||sel===1||sel===8?2:sel===6?3:1):1)*save.mult;
+ const mult=(S.x2>0?2:1)*(sup?(sel===0||sel===1||sel===8?2:sel===6?3:sel===9?1.5:1):1)*save.mult;
  S.score+=dz*mult;if(!sup)S.energy=Math.min(100,S.energy+dt*4*charge());
  ['board','cool','inv','magnet','x2','boots','chase','stumble','slowed','grace'].forEach(k=>S[k]=Math.max(0,S[k]-dt));
  if(S.sup>0){S.sup=Math.max(0,S.sup-dt);if(!S.sup){S.inv=Math.max(S.inv,1.2)}}
@@ -1429,7 +1451,7 @@ function update(dt){
   if(sup&&sel===4&&z>-45){o.m.visible=Math.random()>.35;o.m.position.x=LANES[o.lane]+(Math.random()-.5)*.4;if(z+half>-7){smash(o,true)}continue}
   o.m.visible=true;
    /* allucinazioni di Enzo12: circa 2 ostacoli su 3 si sciolgono e diventano innocui */
-   if(sup&&sel===7&&o.hal===undefined&&z<-6)o.hal=Math.random()<.67;
+   if(sup&&(sel===7||sel===9)&&o.hal===undefined&&z<-6)o.hal=Math.random()<(sel===9?.4:.67);
    if(o.hal){o.m.scale.set(1+Math.sin(S.t*7+z)*.12,.07,1);if(z-half>10){scene.remove(o.m);obs.splice(obs.indexOf(o),1)}continue}
   if(z-half>10){scene.remove(o.m);obs.splice(obs.indexOf(o),1);continue}
   if(z+half>-.3&&z-half<.3&&Math.abs(player.position.x-LANES[o.lane])<1.2){
@@ -1478,7 +1500,7 @@ function update(dt){
  chaser.g.visible=chaser.g.position.z<8;
  /* battuta a schermo */
  if(sayT>0){sayT-=dt;if(sayT<=0)$('say').hidden=true}
- music(map,sup&&sel===0);
+ music(map,sup&&(sel===0||sel===9));
 }
 function hud(){
  $('score').textContent=Math.floor(S.score);$('coins').textContent='● '+S.coins;
@@ -1490,7 +1512,7 @@ function hud(){
  if(save.chest>0)rows.push('<div>🎁 Cassa in borsa ×'+save.chest+'</div>');
  $('status').innerHTML=rows.join('');
  $('hsBtn').hidden=!(save.hs>0&&S.t<=5&&!S.turbo&&!tun);$('hsBtn').textContent='🚀 HeadStart ×'+save.hs;
- const rd=rideOf(sel);$('boardIco').textContent=rd?rd.ico:sel===8?'🚲':sel===6?'👟':sel===0||sel===3?'🏍️':sel===7?'📱':'🛹';$('boardLbl').textContent=rd?(sel===4?'PIATTO':sel===2||sel===5||sel===7||sel===8?'AUTO':'MOTO'):sel===8?'BICI':sel===6?'SCARPE':sel===0||sel===3?'MOTO':'TAVOLA';$('boardN').textContent=save.boards;$('boardBtn').disabled=!save.boards||S.cool>0||S.board>0;
+ const rd=rideOf(sel);$('boardIco').textContent=rd?rd.ico:sel===9?'🛴':sel===8?'🚲':sel===6?'👟':sel===0||sel===3?'🏍️':sel===7?'📱':'🛹';$('boardLbl').textContent=sel===9?'SCOOTER':rd?(sel===4?'PIATTO':sel===2||sel===5||sel===7||sel===8?'AUTO':'MOTO'):sel===8?'BICI':sel===6?'SCARPE':sel===0||sel===3?'MOTO':'TAVOLA';$('boardN').textContent=save.boards;$('boardBtn').disabled=!save.boards||S.cool>0||S.board>0;
  const u=$('super');u.style.setProperty('--p',S.energy);u.classList.toggle('ready',S.energy>=100);$('fx').className=S.sup>0?'f'+sel:S.jet>0||S.board>0?'rush':'';$('superLbl').textContent=S.energy>=100?'SUPER!':Math.floor(S.energy)+'%'}
 
 /* ---------- interfaccia ---------- */
@@ -1504,7 +1526,7 @@ function start(){preview=null;audioInit();Object.keys(clips).forEach(prepare);tr
 const pause=()=>{if(state==='run'){state='pause';$('pmis').innerHTML=save.mis.map(misText).join('<br>')+wordCard();$('pause').hidden=false}};
 /* ---------- armadietto e negozio ---------- */
 /* prezzi dei personaggi, nello stesso ordine di CH: 0 = gratis */
-const PRICE=[150,150,200,250,300,350,500,400,300];
+const PRICE=[150,150,200,250,300,350,500,400,300,350];
 save.chars=save.chars||{};
 const hasChar=i=>!PRICE[i]||save.starter===i||!!save.chars[i]||Object.keys(save.own).some(k=>k.startsWith(i+'-'));
 const hasSkin=(i,j)=>!SKINS[i][j].p||!!save.own[i+'-'+j];
@@ -1564,7 +1586,8 @@ const RIDE=[
  {n:'Minicar blu',p:400,ico:'🚙',moto:0,car:1,z:.2,d:[.34,-.16]},
   null,
   {n:'SUV Audi bianco',p:450,ico:'🚙',moto:0,car:1,z:.25,d:[.2,-.2]},
-  {n:'Mini F1 rossa Ferrari',p:450,ico:'🏎️',moto:0,car:1,z:.2,d:[.3,-.38]}];
+  {n:'Mini F1 rossa Ferrari',p:450,ico:'🏎️',moto:0,car:1,z:.2,d:[.3,-.38]},
+  {n:'Monopattino a propulsori',p:450,ico:'🚀',moto:0,d:[.3,-.2]}];
 /* colori delle scarpe di MaxSamma (personaggio 6); il primo è quello di serie */
 const KICKS=[['Dorate',0xffc61a],['Alate',0x2f8cff]];
 const KPRICE=120,boot=()=>KICKS[save.kick?1:0][1];
@@ -1574,6 +1597,7 @@ const hasKick=k=>!k||!!save.own['sh'+k];
 function kickCard(a,k,note,o={}){return `<button data-a="${a}" data-i="6" data-j="${k}" aria-pressed="${!!o.on}" ${o.off?'disabled':''}><img alt="" class="${o.lock?'lock':''}" src="${shoePic(k)}"><span>${KICKS[k][0]}</span><small>${ask===a+'6-'+k?'Confermi?':note}</small></button>`}
 const rideOf=i=>RIDE[i]&&save.ride&&save.ride[i]?RIDE[i]:null;
 function makeRide(i){const g=new THREE.Group(),black=0x141418,dark=0x2a2c33,chrome=0xdfe4ec,white=0xf6f6f6,red=0xd8232a;
+ if(i===9){scooter(g,CH[9].bc,true);return g}
  const rod=(a,b,r,col)=>{const A=V(...a),d=V(...b).sub(A),m=cyl(g,r,r,+d.length().toFixed(3),col,0,0,0,1.15,8);m.position.copy(A).addScaledVector(d,.5);m.quaternion.setFromUnitVectors(V(0,1,0),d.normalize())};
  const wheels=[],wheel=(x,y,z,r,t,hub)=>{const w=new THREE.Group();w.position.set(x,y,z);g.add(w);wheels.push(w);tor(w,r-t,t,black,0,0,0).rotation.y=Math.PI/2;tor(w,(r-t)*.68,.018,hub,0,0,0).rotation.y=Math.PI/2;
   for(let k=0;k<4;k++)box(w,.035,(r-t)*1.4,.03,hub,0,0,0).rotation.x=k*Math.PI/4;cyl(w,.06,.06,.16,hub,0,0,0).rotation.z=Math.PI/2};
@@ -1666,7 +1690,7 @@ function shoot(k,m,o){if(pics[k])return pics[k];portrait(0,0);if(!studio)return'
  studio.sc.add(p);studio.r.render(studio.sc,studio.cm);studio.sc.remove(p);return pics[k]=studio.r.domElement.toDataURL()}
 const shoePic=v=>shoot('s'+v,()=>{const g=new THREE.Group();makeShoes(g,v);return g},{ry:2.2,rx:.3,s:1.25});
 /* j=0 mezzo standard, j=1 mezzo alternativo */
-function vehPic(i,j){if(!j&&i===6)return shoePic(save.kick?1:0);const flat=j?i===4:!(i===0||i===3||i===8);
+function vehPic(i,j){if(!j&&i===6)return shoePic(save.kick?1:0);const flat=j?i===4:!(i===0||i===3||i===8||i===9);
  return shoot((j?'r':'b')+i,()=>j?makeRide(i):makeBoard(i),{ry:j&&i===4?0:1.05,rx:flat?.6:.12,s:j&&i===4?1.15:.88})}
 function rideCard(a,i,j,name,note,o={}){return `<button data-a="${a}" data-i="${i}" data-j="${j}" aria-pressed="${!!o.on}" ${o.off?'disabled':''}><img alt="" class="${o.lock?'lock':''}" src="${vehPic(i,j)}"><span>${name}</span><small>${ask===a+i+'-'+j?'Confermi?':note}</small></button>`}
 const tab={shop:0,locker:0};
@@ -1745,28 +1769,29 @@ const puff=new THREE.MeshBasicMaterial({color:0xe4e4ee,transparent:true,opacity:
 function smoke(n,y,z){burst(player.position.x,y,z,[0xe9e9f2,0xffffff,0xc9c9da],n,.12,1.6);for(let i=parts.length-n;i<parts.length;i++){const p=parts[i];p.m.material=puff;p.m.geometry=geo('puff',()=>new THREE.SphereGeometry(1,12,9));p.s*=.75;p.grow=1;p.v[1]=.6+Math.random();p.l=1.4;p.v[2]=-Math.random()*.6}}
 function cine(dt){ /* il mondo si ferma e la camera va davanti al personaggio */
  S.cine=Math.max(0,S.cine-dt);S.t+=dt;const p=1-S.cine/S.cineD;
- animate(hero,S.t,sel===3?'moto':'idle',dt,{id:sel===7?0:sel,p});
+ animate(hero,S.t,sel===3?'moto':'idle',dt,{id:sel===7||sel===9?0:sel,p});
  board.visible=sel===3;if(board.visible){board.position.set(0,.34,0);board.rotation.x=p>.3?Math.min(.45,(p-.3)*1.5):0;board.scale.setScalar(1)}
  hero.root.position.set(0,0,0);hero.root.rotation.x=board.visible?board.rotation.x:0;
  player.rotation.set(0,0,0);hero.root.visible=true;bubble.visible=false;
  if(sel===8)hero.root.scale.setScalar(1+.7*Math.min(1,p*1.6));
  const show=S.cine<=0;obs.concat(items).forEach(o=>o.m.visible=show);chaser.g.visible=false;
- if((sel===0||sel===7)&&p>.78&&Math.random()<.5)smoke(2,S.y+1.85,-.55);
- if((sel===0||sel===7)&&p>.4&&p<.75&&Math.random()<.12)smoke(1,S.y+1.9,-.65);
- const x=player.position.x,y=S.y,close=sel===0||sel===7;
+ if(smoker(sel)&&p>.78&&Math.random()<.5)smoke(2,S.y+1.85,-.55);
+ if(smoker(sel)&&p>.4&&p<.75&&Math.random()<.12)smoke(1,S.y+1.9,-.65);
+ const x=player.position.x,y=S.y,close=smoker(sel);
  cam.position.set(x+(close?2.3-p*.9:2),y+(close?2.1:2.3),close?-2.3-p*.4:-4);cam.fov=cam.aspect<1?52:45;cam.lookAt(x,y+(close?1.75:1.35),0);
  if(show){hero.root.rotation.x=0;cam.position.set(x*.6,(cam.aspect<1?5.4:4.4)+y*.6,cam.aspect<1?8:6.8)}
 }
 function play(dt){
- const sup=S.sup>0,giant=sup&&sel===8,surf_=S.board>0&&sel!==6&&!giant,jet=sel===2&&sup;
+ const sup=S.sup>0,giant=sup&&sel===8,surf_=(S.board>0&&sel!==6&&!giant)||(sel===9&&sup),jet=sel===2&&sup;
  hero.root.scale.setScalar(hero.root.scale.x+((giant?1.7:1)-hero.root.scale.x)*Math.min(1,dt*8));
  if(giant&&S.y<=S.ground&&Math.random()<.25)burst(player.position.x,S.y+.1,0,[0xf2c94c,0xfff7e0],2,.18,7);
   const R=rideBoard&&!jet&&(surf_||(sel===3&&sup))?rideOf(sel):null;
   const moto=R?!!R.moto:(sel===3&&(surf_||sup))||((sel===0||sel===8)&&surf_);
   baseBoard.visible=false;if(rideBoard)rideBoard.visible=false;board=R?rideBoard:baseBoard;
+ if(board.userData.jets)board.userData.jets.visible=sel===9&&sup;
  const riding=(surf_||moto||jet)&&!(S.jet>0),air=S.y>S.ground+.08;
  hero.jet.g.visible=S.jet>0;if(hero.pack)hero.pack.visible=!(S.jet>0);if(S.jet>0){hero.jet.fl.forEach(f=>f.scale.set(.85+Math.random()*.3,.75+Math.random()*.55,.85+Math.random()*.3));smoke(1,S.y+.35,.75)}
- const car=!!(R&&R.car)&&!(S.jet>0)&&!flying(),mode=car?(S.slide>0?'duck':'drive'):S.jet>0?'jet':flying()?'fly':S.slide>0?'slide':moto?(sel===8&&!R?'bike':'moto'):riding?'ride':air?'jump':'run';
+ const car=!!(R&&R.car)&&!(S.jet>0)&&!flying(),mode=car?(S.slide>0?'duck':'drive'):S.jet>0?'jet':flying()?'fly':S.slide>0?'slide':moto?(sel===8&&!R?'bike':'moto'):riding?(sel===9?'scoot':'ride'):air?'jump':'run';
  animate(hero,S.t,mode,dt,sup&&sel===5?{id:5,p:0}:sup&&sel===6&&mode==='run'?{id:6,p:0}:null);
  animate(chaser.v,S.t+.3,'run',dt);chaser.d.position.y=Math.abs(Math.sin(S.t*15))*.12;chaser.d.userData.move(S.t,true);
  board.visible=riding||jet||moto;const[by,lift]=R?R.d:DECK[sel];
@@ -1778,9 +1803,9 @@ function play(dt){
  hero.root.position.set(0,car?lift:board.visible&&mode!=='fly'?(mode==='slide'?by+.08:lift):0,car?R.z:moto&&mode!=='slide'?.18:0);
  hero.root.rotation.x=moto&&sup&&sel!==8?.32:0;
  if(sel===6&&S.board>0&&Math.random()<.8)burst(player.position.x,S.y+.1,.3,[boot(),0xfff6a0],1,.1,3);
- if((sel===0||sel===7)&&sup&&Math.random()<.2)smoke(1,S.y+1.9,-.4);
+ if(smoker(sel)&&sup&&Math.random()<.2)smoke(1,S.y+1.9,-.4);
  hero.root.visible=!(S.inv>0&&Math.sin(S.t*30)<-.55);
- bubble.visible=S.shield&&!(sup&&sel===8)||(sup&&sel!==1&&sel!==0&&sel!==7&&sel!==8);bubble.material.color.set(CH[sel].bc);
+ bubble.visible=S.shield&&!(sup&&sel===8)||(sup&&sel!==1&&!smoker(sel)&&sel!==8);bubble.material.color.set(CH[sel].bc);
 }
 function frame(now){const dt=Math.min(.05,(now-prev)/1000);prev=now;requestAnimationFrame(frame);
  if(state!=='pause')clock+=dt;
@@ -1791,10 +1816,10 @@ function frame(now){const dt=Math.min(.05,(now-prev)/1000);prev=now;requestAnima
  if(state!=='pause'&&board&&board.userData.tick)board.userData.tick(clock);
  const portrait=cam.aspect<1;
  if(state==='menu'){player.rotation.y=Math.PI+(pv?spin:Math.sin(clock*.6)*.45);hero.root.position.set(0,0,0);hero.root.rotation.x=0;
-  if(pv)player.rotation.y=Math.PI+spin;const q=clock%7,g=(sel===0||sel===7)&&q>1&&q<4.6?{id:0,p:(q-1)/3.6}:null;if((sel===0||sel===7)&&q<1)hero.lit=false;
+  if(pv)player.rotation.y=Math.PI+spin;const q=clock%7,g=smoker(sel)&&q>1&&q<4.6?{id:0,p:(q-1)/3.6}:null;if(smoker(sel)&&q<1)hero.lit=false;
   animate(hero,clock,'idle',dt,g);
   if(g&&g.p>.78&&Math.random()<.35)smoke(1,1.85,.5);
-  if(rideBoard){baseBoard.visible=false;board=rideBoard}board.visible=true;const bike=rideOf(sel)?sel!==4:sel===0||sel===3||sel===6||sel===8;board.position.set(bike?1.1:1.15,bike?.3:.7,-.7);board.rotation.set(bike?0:1.25,bike?1.25:0,bike?0:-.25);board.scale.setScalar(bike?.7:.55);
+  if(rideBoard){baseBoard.visible=false;board=rideBoard}board.visible=true;const bike=rideOf(sel)?sel!==4:sel===9||sel===0||sel===3||sel===6||sel===8;board.position.set(bike?1.1:1.15,bike?.3:.7,-.7);board.rotation.set(bike?0:1.25,bike?1.25:0,bike?0:-.25);board.scale.setScalar(bike?.7:.55);
   player.scale.set(1,1,1);BEND.value.x=0;cam.fov=40;const top=pv?90:document.querySelector('h1').getBoundingClientRect().bottom,low=pv?(pv.first?$('fcard').getBoundingClientRect().top:innerHeight-110):$('info').getBoundingClientRect().top,H=innerHeight,free=Math.max(150,low-top);
   const dist=Math.min(14,2.75*H/(free*2*Math.tan(20*Math.PI/180)));cam.position.set(0,1.45+dist*.09,dist);cam.lookAt(0,1.25,0);cam.setViewOffset(innerWidth,H,0,H/2-(top+low)/2,innerWidth,H);bubble.visible=false}
  else if(state==='run'&&S.cine>0){cam.clearViewOffset();cine(dt)}
