@@ -1776,9 +1776,9 @@ function update(dt){
   else if(onGround&&S.slide<=0&&eta(S.lane,['low'])<.2){S.vy=12.5;S.sqv=4.5}
   burst(player.position.x,S.y+.2,.8,[0xffffff,0x7fd8ff,0xff5fb0],2,.14,5)}
  /* verticale */
- if(fly){S.y+=(4.6-S.y)*Math.min(1,dt*5);S.vy=0;S.slide=0}else{S.ground=0;for(const o of obs){if(o.hal||Math.abs(player.position.x-LANES[o.lane])>=1.2)continue;const z=o.m.position.z;
+ if(fly){S.y+=(4.6-S.y)*Math.min(1,dt*5);S.vy=0;S.slide=0}else{S.ground=0;for(const o of obs){if(o.hal||Math.abs(player.position.x-LANES[o.lane])>=1.2)continue;const step=dz*(1+(o.k||0)),z=o.m.position.z+step; /* posizione dopo il movimento, la stessa usata dagli urti */
   if(o.type==='full'&&Math.abs(z)<o.len/2+.35&&S.y>=2.55)S.ground=TOP;
-  else if(o.type==='ramp'&&Math.abs(z)<=o.len/2){const h=TOP*Math.min(1,(z+o.len/2)/o.len);if(S.y>=h-1.1)S.ground=Math.max(S.ground,h)}}
+  else if(o.type==='ramp'&&z>=-o.len/2&&z<=o.len/2+step){const h=TOP*Math.min(1,(z+o.len/2)/o.len);if(S.y>=h-1.1)S.ground=Math.max(S.ground,h)}}
   S.vy-=34*dt;S.y+=S.vy*dt;if(S.y<=S.ground){if(S.vy<-6){S.sqv=-4.5;burst(player.position.x,S.ground+.1,0,[0xfff7e0,0xe6d3ff],10,.18,6)}if(S.vy<-15)jolt(.18,0);S.y=S.ground;S.vy=0}}
  if(S.buf>0){S.buf-=dt;if(S.y<=S.ground+.05){S.buf=0;jump()}}
  S.slide=Math.max(0,S.slide-dt);
